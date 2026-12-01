@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KickArena Staff Desk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a single centered column. Header with language switch, role tabs, one form card at a time, owner review desk as a fourth tab. */
+:root {
+  --bg: #0a0c12;
+  --panel: #12151e;
+  --panel-2: #181c28;
+  --line: #262b3a;
+  --fg: #e8ebf3;
+  --muted: #8d95aa;
+  --accent: #4aa3ff;
+  --good: #46e39a;
+  --bad: #ff5d6c;
+  --warn: #ffb347;
+  --orange: #ff8a1f;
+  --disp: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f2f4f9; --panel: #ffffff; --panel-2: #eef1f8; --line: #d7dce9; --fg: #131722; --muted: #5c657c;
+    --accent: #1f6fd6; --good: #10915b; --bad: #d2354a; --warn: #b8700f; --orange: #d86a00;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f2f4f9; --panel: #ffffff; --panel-2: #eef1f8; --line: #d7dce9; --fg: #131722; --muted: #5c657c;
+  --accent: #1f6fd6; --good: #10915b; --bad: #d2354a; --warn: #b8700f; --orange: #d86a00;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-block: 20px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.brand { font-family: var(--disp); font-weight: 700; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; }
+.brand span { color: var(--accent); }
+.lang { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+select, input, textarea, button { font: inherit; color: inherit; }
+select, input[type=text], input[type=number], input[type=email], textarea {
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%;
+}
+select { width: auto; padding: 7px 10px; }
+textarea { min-height: 96px; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.intro { color: var(--muted); max-width: 62ch; margin: 0; }
+.titles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.title-tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.title-tile small { color: var(--muted); font-size: 12px; }
+.tag { font-family: var(--disp); font-weight: 700; letter-spacing: .08em; font-size: 14px; padding: 4px 10px; border-radius: 6px; width: fit-content; }
+.tag.dev { background: #050507; color: #fff; box-shadow: 0 0 0 1px #fff, 0 0 12px rgba(255,255,255,.55); }
+.tag.adm { background: rgba(40,150,255,.14); color: #5db4ff; box-shadow: 0 0 0 1px #3d9bff, 0 0 12px rgba(61,155,255,.7); }
+.tag.tst { background: #050507; color: #fff; box-shadow: 0 0 0 1px #50ff8c, 0 0 12px rgba(80,255,140,.6); }
+.tag.bld { background: rgba(255,140,30,.14); color: #ffa24d; box-shadow: 0 0 0 1px #ff8a1f, 0 0 12px rgba(255,138,31,.65); }
+:root[data-theme="light"] .tag.dev, :root[data-theme="light"] .tag.tst { color: #fff; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+nav button { background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 8px 12px; color: var(--muted); cursor: pointer; font-weight: 500; }
+nav button[aria-selected=true] { background: var(--panel-2); color: var(--fg); border-color: var(--line); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.card h2 { margin: 0; font-family: var(--disp); font-size: 20px; letter-spacing: .02em; }
+.req-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .field > .lbl { font-weight: 600; font-size: 13px; }
+.field .hint { color: var(--muted); font-size: 12px; margin: 0; }
+.star { color: var(--bad); }
+.filebox { display: flex; flex-direction: column; gap: 8px; background: var(--panel-2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px; }
+.filebox input[type=file] { font-size: 13px; max-width: 100%; }
+.filebox .or { color: var(--muted); font-size: 12px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+.check input { margin-top: 3px; }
+.btn { background: var(--accent); color: #04101f; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; font-family: var(--disp); letter-spacing: .04em; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.ghost { background: var(--panel-2); color: var(--fg); border: 1px solid var(--line); }
+.btn.good { background: var(--good); color: #03140c; }
+.btn.bad { background: var(--bad); color: #fff; }
+.btn.sm { padding: 7px 12px; font-size: 13px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.msg { font-size: 13px; border-radius: 8px; padding: 10px 12px; border: 1px solid var(--line); background: var(--panel-2); }
+.msg.err { border-color: var(--bad); color: var(--bad); }
+.msg.ok { border-color: var(--good); color: var(--good); }
+.pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); letter-spacing: .03em; }
+.pill.pending { color: var(--warn); border-color: var(--warn); }
+.pill.approved { color: var(--good); border-color: var(--good); }
+.pill.rejected { color: var(--bad); border-color: var(--bad); }
+.app { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.app h3 { margin: 0; font-size: 16px; font-family: var(--disp); overflow-wrap: anywhere; }
+.kv { display: grid; grid-template-columns: 130px 1fr; gap: 4px 12px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.shots { display: flex; gap: 8px; flex-wrap: wrap; }
+.shots img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.ai { border-left: 3px solid var(--accent); padding-left: 12px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.score { font-family: var(--disp); font-size: 22px; font-weight: 700; }
+code.copy { display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 12px; overflow-x: auto; white-space: pre; }
+@media (max-width: 520px) { .kv { grid-template-columns: 1fr; } .kv dt { margin-top: 6px; } }
+@media (prefers-reduced-motion: no-preference) { .card, .app { animation: rise .25s ease-out; } @keyframes rise { from { opacity: .0; transform: translateY(4px); } to { opacity: 1; transform: none; } } }
+
+.chip { display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 4px 6px 4px 4px; }
+.chip img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: var(--panel-2); }
+.chip small { color: var(--muted); }
+code.codebig { font-family: var(--disp); font-size: 22px; letter-spacing: .12em; padding: 10px 14px; display: inline-block; }
+input[readonly] { opacity: .75; cursor: not-allowed; }
+
+[hidden] { display: none !important; }
+.kgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 8px; }
+.kopt { text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.kopt b { font-size: 13px; }
+.kopt small { color: var(--muted); font-size: 11px; }
+.kopt[aria-pressed=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 14px rgba(61,155,255,.35); }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+.seg button[aria-pressed=true] { border-color: var(--accent); background: rgba(61,155,255,.16); }
+.codebox { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(15px, 4.4vw, 22px); letter-spacing: .04em; text-align: center; word-break: break-all; background: #050507; color: #fff; border: 1px solid #3d9bff; border-radius: 12px; padding: 16px 12px; box-shadow: 0 0 18px rgba(61,155,255,.35); user-select: all; }
+
+.pfp { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: var(--panel-2); border: 2px solid var(--accent); }
+.sec { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; display: flex; flex-direction: column; gap: 10px; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">Kick<span>Arena</span> Staff Desk</div>
+    <div class="row"><div id="acct"></div>
+    <div class="lang"><label for="lang" data-k="language">Language</label>
+      <select id="lang"><option value="en">English</option><option value="id">Bahasa Indonesia</option></select></div></div>
+  </header>
+  <p class="intro" data-k="intro"></p>
+  <section class="titles" aria-label="Staff titles" id="titles"></section>
+  <nav id="tabs" role="tablist"></nav>
+  <section id="view"></section>
+</main>
+<script>
+
+"use strict";
+/* ---------- text (English first, Indonesian second) ---------- */
+const TX = {
+  en: {
+    language: "Language", reasonShort: "Reason",
+    intro: "Apply for a staff role in KickArena. Each role has its own form. An AI assistant reads every application and gives the owner a recommendation, and the owner makes the final decision.",
+    tester: "Tester application", admin: "Staff application", builder: "Builder / Scripter application",
+    status: "My applications", review: "Review desk",
+    roleDev: "Developer", roleAdm: "Staff", roleTst: "Tester", roleBld: "Builder / Scripter",
+    titleNote: "Title shown in chat and above the head",
+    requirements: "Requirements",
+    reqTester: ["Roblox username and user ID", "A video showing at least 10 different bugs", "A list of those bugs", "A clear photo of your face", "A real reason"],
+    reqAdmin: ["Roblox username and user ID", "Screenshot of a WhatsApp chat with an admin or the developer", "A clear photo of your face", "A real reason"],
+    reqBuilder: ["Roblox username and user ID", "A video of your work in Roblox Studio or Studio Lite", "A clear photo of your face", "A real reason"],
+    username: "Roblox username", userid: "Roblox user ID", userid_h: "Numbers only. Open your profile and copy the number from the address.",
+    reasonTester: "Why do you want to be a tester?", reasonAdmin: "Why do you want to be an admin?", reasonBuilder: "Why do you want to be a builder or scripter?",
+    reason_h: "At least 40 characters. Be specific.",
+    face: "Photo of your face", face_h: "A clear photo, JPG or PNG.",
+    bugvideo: "Bug video (10 bugs minimum)", bugvideo_h: "Show each bug clearly. Max 20 MB per file. For longer videos paste a link.",
+    bugs: "List of bugs", bugs_h: "One bug per line, at least 10 lines.",
+    waproof: "WhatsApp chat with an admin or the developer", waproof_h: "A screenshot that shows the chat.",
+    demo: "Video of your work", demo_h: "Roblox Studio or Studio Lite. It can be anything, but it must be clear and tidy.",
+    kind: "I am a", kindB: "Builder", kindS: "Scripter", kindBoth: "Builder and Scripter",
+    portfolio: "Portfolio link (optional)", tools: "Tools you use", exp: "Experience",
+    expAdmin: "Moderation or community experience", expAdmin_h: "Servers or games you moderated, and for how long.",
+    tz: "Time zone", contact: "Discord or WhatsApp (optional)", device: "Main device", dMobile: "Mobile", dPC: "PC", dTablet: "Tablet",
+    hours: "Hours per week you can give", agree: "I confirm that everything above is true and I accept the staff rules.",
+    orLink: "or paste a link", fileMax: "File is bigger than 20 MB. Paste a link instead.",
+    submit: "Send application", resubmit: "Update application", sending: "Sending...",
+    needSignIn: "Sign in to send an application.", noDb: "Applications cannot be saved on this page right now.",
+    need: "Please complete: ", okSent: "Application sent. The owner will review it.",
+    uploadFail: "Upload failed. Paste a link instead, or try a smaller file.",
+    pending: "Pending", approved: "Approved", rejected: "Rejected",
+    noApps: "You have not applied yet.", sent: "Sent",
+    noReview: "Only the owner can see the review desk.", empty: "No applications yet.",
+    aiRun: "AI review", aiAll: "AI review all pending", aiBusy: "Reviewing...", aiFail: "The AI review could not run. Try again.",
+    approve: "Approve", reject: "Reject", score: "AI score", strengths: "Strengths", concerns: "Concerns",
+    vApprove: "Recommends approval", vReview: "Needs a closer look", vReject: "Recommends rejection",
+    addRole: "Add this to KickArenaRoles (script 34):", files: "Files", links: "Open",
+    bugsCount: "Bug lines", reasonLen: "Reason length", loaded: "Loaded", refresh: "Applications",
+  },
+  id: {
+    language: "Bahasa", reasonShort: "Alasan",
+    intro: "Daftar jadi staff KickArena. Setiap role punya form sendiri. AI membaca setiap pendaftaran dan memberi rekomendasi, keputusan akhir tetap di owner.",
+    tester: "Daftar Tester", admin: "Daftar Staff", builder: "Daftar Builder / Scripter",
+    status: "Pendaftaran saya", review: "Meja review",
+    roleDev: "Developer", roleAdm: "Staff", roleTst: "Tester", roleBld: "Builder / Scripter",
+    titleNote: "Title tampil di chat dan di atas kepala",
+    requirements: "Syarat",
+    reqTester: ["Username dan user ID Roblox", "Video yang menunjukkan minimal 10 bug berbeda", "Daftar bug-nya", "Foto wajah yang jelas", "Alasan yang jujur"],
+    reqAdmin: ["Username dan user ID Roblox", "Screenshot chat WhatsApp dengan admin atau developer", "Foto wajah yang jelas", "Alasan yang jujur"],
+    reqBuilder: ["Username dan user ID Roblox", "Video hasil kerjamu di Roblox Studio atau Studio Lite", "Foto wajah yang jelas", "Alasan yang jujur"],
+    username: "Username Roblox", userid: "User ID Roblox", userid_h: "Angka saja. Buka profilmu dan salin angka dari alamatnya.",
+    reasonTester: "Kenapa mau jadi tester?", reasonAdmin: "Kenapa mau jadi admin?", reasonBuilder: "Kenapa mau jadi builder atau scripter?",
+    reason_h: "Minimal 40 karakter. Tulis yang spesifik.",
+    face: "Foto wajah", face_h: "Foto jelas, JPG atau PNG.",
+    bugvideo: "Video bug (minimal 10 bug)", bugvideo_h: "Tunjukkan tiap bug dengan jelas. Maks 20 MB per file. Video panjang tempel link saja.",
+    bugs: "Daftar bug", bugs_h: "Satu bug per baris, minimal 10 baris.",
+    waproof: "Chat WhatsApp dengan admin atau developer", waproof_h: "Screenshot yang menampilkan chat-nya.",
+    demo: "Video hasil kerja", demo_h: "Roblox Studio atau Studio Lite. Bebas apa saja, tapi harus jelas dan rapi.",
+    kind: "Saya seorang", kindB: "Builder", kindS: "Scripter", kindBoth: "Builder dan Scripter",
+    portfolio: "Link portofolio (opsional)", tools: "Tools yang dipakai", exp: "Pengalaman",
+    expAdmin: "Pengalaman moderasi atau komunitas", expAdmin_h: "Server atau game yang pernah kamu moderasi, dan berapa lama.",
+    tz: "Zona waktu", contact: "Discord atau WhatsApp (opsional)", device: "Perangkat utama", dMobile: "HP", dPC: "PC", dTablet: "Tablet",
+    hours: "Jam per minggu yang bisa diberikan", agree: "Saya menyatakan semua data di atas benar dan menerima aturan staff.",
+    orLink: "atau tempel link", fileMax: "File lebih dari 20 MB. Tempel link saja.",
+    submit: "Kirim pendaftaran", resubmit: "Perbarui pendaftaran", sending: "Mengirim...",
+    needSignIn: "Masuk dulu untuk mengirim pendaftaran.", noDb: "Pendaftaran belum bisa disimpan di halaman ini.",
+    need: "Lengkapi dulu: ", okSent: "Pendaftaran terkirim. Owner akan meninjaunya.",
+    uploadFail: "Upload gagal. Tempel link saja, atau coba file lebih kecil.",
+    pending: "Menunggu", approved: "Diterima", rejected: "Ditolak",
+    noApps: "Kamu belum mendaftar.", sent: "Dikirim",
+    noReview: "Hanya owner yang bisa melihat meja review.", empty: "Belum ada pendaftaran.",
+    aiRun: "Review AI", aiAll: "Review AI semua yang menunggu", aiBusy: "Meninjau...", aiFail: "Review AI gagal jalan. Coba lagi.",
+    approve: "Terima", reject: "Tolak", score: "Skor AI", strengths: "Kelebihan", concerns: "Catatan",
+    vApprove: "Disarankan diterima", vReview: "Perlu dilihat lagi", vReject: "Disarankan ditolak",
+    addRole: "Tambahkan ini ke KickArenaRoles (script 34):", files: "File", links: "Buka",
+    bugsCount: "Baris bug", reasonLen: "Panjang alasan", loaded: "Dimuat", refresh: "Pendaftaran",
+  },
+};
+let lang = "en";
+try { lang = localStorage.getItem("ka-lang") || "en"; } catch (e) {}
+const t = (k) => (TX[lang] && TX[lang][k]) ?? TX.en[k] ?? k;
+
+/* ---------- tiny DOM helper (text only, never markup) ---------- */
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") el.className = v;
+    else if (k === "k") el.dataset.k = v;
+    else if (k === "ph") el.dataset.ph = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, "");
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-k]").forEach((n) => { if (!n.dataset.dyn) n.textContent = t(n.dataset.k); });
+  document.querySelectorAll("[data-ph]").forEach((n) => { n.placeholder = t(n.dataset.ph); });
+  document.querySelectorAll("[data-list]").forEach((n) => {
+    n.replaceChildren(...t(n.dataset.list).map((x) => h("li", {}, x)));
+  });
+  drawTabs();
+}
+
+/* ---------- forms ---------- */
+const ROLES = {
+  tester: { coll: "tester", reason: "reasonTester", req: "reqTester", tag: "tst", name: "roleTst" },
+  admin: { coll: "admin", reason: "reasonAdmin", req: "reqAdmin", tag: "adm", name: "roleAdm" },
+  builder: { coll: "builder", reason: "reasonBuilder", req: "reqBuilder", tag: "bld", name: "roleBld" },
+};
+const FIELDS = {
+  tester: [
+    ["username", "text", 1], ["userid", "number", 1], ["reason", "textarea", 1], ["bugs", "textarea", 1, "bugs_h"],
+    ["bugvideo", "file", 1, "bugvideo_h", "video/*"], ["face", "file", 1, "face_h", "image/*"],
+    ["device", "select", 1, null, ["dMobile", "dPC", "dTablet"]], ["hours", "number", 0], ["contact", "text", 0], ["agree", "check", 1],
+  ],
+  admin: [
+    ["username", "text", 1], ["userid", "number", 1], ["reason", "textarea", 1], ["expAdmin", "textarea", 1, "expAdmin_h"],
+    ["waproof", "file", 1, "waproof_h", "image/*"], ["face", "file", 1, "face_h", "image/*"],
+    ["tz", "text", 1], ["hours", "number", 0], ["contact", "text", 0], ["agree", "check", 1],
+  ],
+  builder: [
+    ["username", "text", 1], ["userid", "number", 1], ["kind", "select", 1, null, ["kindB", "kindS", "kindBoth"]], ["reason", "textarea", 1],
+    ["demo", "file", 1, "demo_h", "video/*"], ["face", "file", 1, "face_h", "image/*"],
+    ["tools", "text", 1], ["exp", "textarea", 0], ["portfolio", "text", 0], ["contact", "text", 0], ["agree", "check", 1],
+  ],
+};
+Object.assign(TX.en, {
+  intro: "Apply for a staff role in KickArena. Connect your Roblox account first, then pick a role. The owner reads every application and makes the final decision.",
+  loginTitle: "Connect your Roblox account", loginIntro: "You need to connect your Roblox account before you can see the forms. We never ask for your password. You only prove the account is yours with a short code.",
+  pfAbout: "About", pfNoDesc: "(no description yet)", pfJoined: "Joined", pfFriends: "Friends", pfFollowers: "Followers", pfFollowing: "Following", pfLive: "Live: watching your profile for changes", pfChanged: "Change detected, refreshed.", pfFound: "Code found! Connecting...",
+  step1: "1. Your Roblox username", lookup: "Find my account", looking: "Looking...",
+  step2: "2. Put this code in your Roblox profile", step2b: "Open your Roblox profile, edit the About / Description, paste the code anywhere in it and save. Then come back and press Verify. It can take up to a minute to update.",
+  verify: "Verify and connect", verifying: "Checking...", notFound: "No Roblox account with that username.",
+  codeMissing: "The code was not found in your profile description yet. Save it, wait a few seconds and try again.",
+  netFail: "Could not reach Roblox right now. Try again in a moment.", connected: "Connected", logout: "Log out",
+  needLogin: "Connect your Roblox account first.", copy: "Copy", copied: "Copied", newCode: "New code",
+  noHook: "Applications are not open yet (the owner has not set up the receiver).", sendFail: "Could not send. Check your connection and try again.",
+  wait: "You already sent this application a moment ago. Try again in a few minutes.", locked: "Filled from your Roblox account",
+  tooBig: "Files are too big in total (max 8 MB). Paste links for the large ones.", fileMax: "File is bigger than 8 MB. Paste a link instead.",
+  bugvideo_h: "Show each bug clearly. Max 8 MB per file. For longer videos paste a link.",
+});
+Object.assign(TX.id, {
+  intro: "Daftar jadi staff KickArena. Hubungkan akun Roblox dulu, lalu pilih role. Owner membaca setiap pendaftaran dan memutuskan sendiri.",
+  loginTitle: "Hubungkan akun Roblox", loginIntro: "Kamu harus menghubungkan akun Roblox sebelum bisa melihat form. Kami tidak pernah meminta password. Kamu hanya membuktikan akun itu milikmu lewat kode singkat.",
+  pfAbout: "Tentang", pfNoDesc: "(belum ada deskripsi)", pfJoined: "Bergabung", pfFriends: "Teman", pfFollowers: "Pengikut", pfFollowing: "Mengikuti", pfLive: "Live: memantau perubahan profilmu", pfChanged: "Perubahan terdeteksi, diperbarui.", pfFound: "Kode ditemukan! Menghubungkan...",
+  step1: "1. Username Roblox kamu", lookup: "Cari akunku", looking: "Mencari...",
+  step2: "2. Taruh kode ini di profil Roblox", step2b: "Buka profil Roblox, edit bagian About / Deskripsi, tempel kode di mana saja lalu simpan. Setelah itu kembali dan tekan Verifikasi. Update bisa sampai satu menit.",
+  verify: "Verifikasi dan hubungkan", verifying: "Memeriksa...", notFound: "Tidak ada akun Roblox dengan username itu.",
+  codeMissing: "Kode belum ditemukan di deskripsi profilmu. Simpan dulu, tunggu beberapa detik lalu coba lagi.",
+  netFail: "Belum bisa menghubungi Roblox. Coba lagi sebentar.", connected: "Terhubung", logout: "Keluar",
+  needLogin: "Hubungkan akun Roblox dulu.", copy: "Salin", copied: "Tersalin", newCode: "Kode baru",
+  noHook: "Pendaftaran belum dibuka (owner belum memasang penerima).", sendFail: "Gagal mengirim. Cek koneksi lalu coba lagi.",
+  wait: "Kamu baru saja mengirim pendaftaran ini. Coba lagi beberapa menit lagi.", locked: "Terisi dari akun Roblox kamu",
+  tooBig: "Total file terlalu besar (maks 8 MB). Tempel link untuk yang besar.", fileMax: "File lebih dari 8 MB. Tempel link saja.",
+  bugvideo_h: "Tunjukkan tiap bug dengan jelas. Maks 8 MB per file. Video panjang tempel link saja.",
+});
+
+Object.assign(TX.en, { stAccepted: "Accepted", stDeclined: "Declined", stPending: "Pending review", stReason: "Reason", stNone: "You have not applied yet.", stCheck: "Decisions are posted by the owner. Check back later.", stSent: "Sent" });
+Object.assign(TX.id, { stAccepted: "Diterima", stDeclined: "Ditolak", stPending: "Menunggu review", stReason: "Alasan", stNone: "Kamu belum mendaftar.", stCheck: "Keputusan diumumkan oleh owner. Cek lagi nanti.", stSent: "Dikirim" });
+
+/* ---------- decisions (status.json in the same folder, edited by the owner) ---------- */
+async function loadDecisions() {
+  try {
+    const r = await fetch("status.json?ts=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    const map = {};
+    for (const a of j.applications || []) map[String(a.userId) + "_" + String(a.role).toLowerCase()] = a;
+    state.decisions = map;
+  } catch (e) {}
+}
+function statusFor(role) {
+  if (!state.acct) return null;
+  const d = state.decisions[state.acct.id + "_" + role];
+  if (d && (d.status === "accepted" || d.status === "declined")) return { status: d.status, reason: d.reason || "" };
+  if (store.get("ka-last-" + role)) return { status: "pending", reason: "" };
+  return null;
+}
+function statusBox(role) {
+  const st = statusFor(role);
+  if (!st) return null;
+  const label = st.status === "accepted" ? "stAccepted" : st.status === "declined" ? "stDeclined" : "stPending";
+  const cls = st.status === "accepted" ? "approved" : st.status === "declined" ? "rejected" : "pending";
+  const box = h("div", { class: "app" }, h("div", { class: "row" }, h("span", { class: "pill " + cls }, t(label))));
+  if (st.reason) box.append(h("div", {}, h("b", {}, t("stReason") + ": "), st.reason));
+  else if (st.status === "pending") box.append(h("small", { class: "hint" }, t("stCheck")));
+  return box;
+}
+function statusCard() {
+  const card = h("div", { class: "card" }, h("h2", {}, t("status")));
+  let any = false;
+  for (const role of ["tester", "admin", "builder"]) {
+    const b = statusBox(role);
+    if (!b) continue;
+    any = true;
+    card.append(h("div", { class: "field" }, h("span", { class: "tag " + ROLES[role].tag }, t(ROLES[role].name).toUpperCase()), b));
+  }
+  if (!any) card.append(h("p", { class: "intro" }, t("stNone")));
+  return card;
+}
+
+Object.assign(TX.en, { team: "Team", teamIntro: "Our staff. Every accepted member shows their role next to their name.", teamEmpty: "No staff yet." });
+Object.assign(TX.id, { team: "Tim", teamIntro: "Staff kami. Setiap anggota yang diterima tampil dengan role di samping namanya.", teamEmpty: "Belum ada staff." });
+const FIXED_STAFF = [{ userId: 8469510776, name: "winnertupiq52", roleKey: "dev" }];
+const TAGS = { dev: ["DEVELOPER", "dev"], admin: ["\uD83D\uDEE1 STAFF", "adm"], tester: ["\u2699 TESTER", "tst"], builder: ["\uD83D\uDD28 BUILDER", "bld"] };
+function roster() {
+  const list = FIXED_STAFF.map((x) => ({ id: x.userId, name: x.name, roleKey: x.roleKey }));
+  for (const d of Object.values(state.decisions)) {
+    const rk = String(d.role).toLowerCase();
+    if (d.status !== "accepted" || !TAGS[rk]) continue;
+    if (list.some((x) => x.id === d.userId && x.roleKey === rk)) continue;
+    list.push({ id: d.userId, name: d.name || "ID " + d.userId, roleKey: rk });
+  }
+  return list;
+}
+function roleTags(id) {
+  return roster().filter((x) => x.id === id).map((x) => h("span", { class: "tag " + TAGS[x.roleKey][1] }, TAGS[x.roleKey][0]));
+}
+function teamCard() {
+  const card = h("div", { class: "card" }, h("h2", {}, t("team")), h("p", { class: "intro" }, t("teamIntro")));
+  const list = roster();
+  if (!list.length) card.append(h("p", { class: "intro" }, t("teamEmpty")));
+  for (const x of list) card.append(h("div", { class: "app" }, h("div", { class: "row" }, h("h3", {}, x.name), h("span", { class: "tag " + TAGS[x.roleKey][1] }, TAGS[x.roleKey][0]))));
+  return card;
+}
+
+Object.assign(TX.en, { review: "Review desk" });
+Object.assign(TX.id, { review: "Meja review" });
+const OWNER_ID = 8469510776;
+const REPO = "winner743/appilication-kick-arena";
+const b64u = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+let incoming = null;
+try {
+  const rp = new URLSearchParams(location.search).get("r");
+  if (rp) incoming = JSON.parse(decodeURIComponent(escape(atob(rp.replace(/-/g, "+").replace(/_/g, "/")))));
+} catch (e) { incoming = null; }
+const utf8b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str)));
+const b64utf8 = (b) => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
+async function gh(method, body) {
+  const token = store.get("ka-gh");
+  const r = await fetch("https://api.github.com/repos/" + REPO + "/contents/status.json", {
+    method, headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" }, body: body ? JSON.stringify(body) : undefined,
+  });
+  return r;
+}
+async function saveDecision(change) { // change(list) returns the new list
+  for (let tries = 0; tries < 2; tries++) {
+    const g = await gh("GET");
+    let sha, list = [];
+    if (g.status === 200) { const j = await g.json(); sha = j.sha; try { list = JSON.parse(b64utf8(j.content)).applications || []; } catch (e) { list = []; } }
+    else if (g.status !== 404) throw new Error("GitHub " + g.status);
+    list = change(list);
+    const body = { message: "Update staff decisions", content: utf8b64(JSON.stringify({ applications: list }, null, 2)) };
+    if (sha) body.sha = sha;
+    const p = await gh("PUT", body);
+    if (p.ok) return list;
+    if (p.status !== 409 && p.status !== 422) throw new Error("GitHub " + p.status);
+  }
+  throw new Error("GitHub conflict");
+}
+function reviewCard() {
+  const card = h("div", { class: "card" }, h("h2", {}, "Review desk"));
+  const info = h("div", { class: "msg", hidden: true });
+  if (!store.get("ka-gh")) {
+    const tok = h("input", { id: "rv-token", type: "text", placeholder: "Paste your GitHub token", autocomplete: "off" });
+    card.append(h("p", { class: "intro" }, "One time setup: paste your GitHub token so decisions can be saved. It stays only in this browser."), h("div", { class: "field" }, h("label", { for: "rv-token" }, "GitHub token"), tok),
+      h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => { const v = tok.value.trim(); if (v.length < 20) return show(info, "err", "That does not look like a token."); store.set("ka-gh", v); drawView(); } }, "Save token")), info);
+    return card;
+  }
+  let list = Object.values(state.decisions);
+  const listBox = h("div", { class: "field" });
+  const apply = async (fn, okText) => {
+    show(info, "", "Saving...");
+    try { list = await saveDecision(fn); show(info, "ok", okText + " The applicant sees it in about a minute."); drawList(); }
+    catch (e) { show(info, "err", "Could not save (" + e.message + "). Check the token and try again."); }
+  };
+  function drawList() {
+    listBox.replaceChildren(...list.map((e) => h("div", { class: "app" },
+      h("div", { class: "row" }, h("b", {}, (e.name || "ID " + e.userId)), h("span", { class: "tag " + (TAGS[String(e.role).toLowerCase()] || ["", "tst"])[1] }, String(e.role).toUpperCase()), h("span", { class: "pill " + (e.status === "accepted" ? "approved" : "rejected") }, e.status === "accepted" ? "Accepted" : "Declined")),
+      e.reason ? h("div", {}, e.reason) : "",
+      h("button", { class: "btn ghost sm", type: "button", onclick: () => apply((l) => l.filter((x) => !(x.userId === e.userId && x.role === e.role)), "Removed.") }, "Remove"))));
+  }
+  const setStatus = (cur, status, reason) => apply((l) => l.filter((x) => !(x.userId === cur.userId && String(x.role).toLowerCase() === cur.role)).concat([{ userId: cur.userId, name: cur.name, role: cur.role, status, reason }]), (status === "accepted" ? "Accepted " : "Declined ") + (cur.name || cur.userId) + ".");
+  if (incoming && incoming.userId && TAGS[String(incoming.role).toLowerCase()]) {
+    const cur = { userId: Number(incoming.userId), name: String(incoming.name || ""), role: String(incoming.role).toLowerCase() };
+    const reason = h("textarea", { id: "rv-reason", hidden: true, placeholder: "Type the reason. The applicant will see it." });
+    const send = h("button", { class: "btn bad", type: "button", hidden: true, onclick: () => { if (!reason.value.trim()) return show(info, "err", "Write a reason first."); setStatus(cur, "declined", reason.value.trim()); } }, "Send decline");
+    card.append(h("div", { class: "app" }, h("div", { class: "row" }, h("h3", {}, cur.name || "ID " + cur.userId), h("span", { class: "tag " + TAGS[cur.role][1] }, TAGS[cur.role][0])),
+      h("a", { href: "https://www.roblox.com/users/" + cur.userId + "/profile", target: "_blank", rel: "noopener" }, "Open Roblox profile"),
+      h("div", { class: "row" },
+        h("button", { class: "btn good", type: "button", onclick: () => setStatus(cur, "accepted", "") }, "Accept"),
+        h("button", { class: "btn bad", type: "button", onclick: () => setStatus(cur, "declined", "") }, "Decline"),
+        h("button", { class: "btn bad", type: "button", onclick: () => { reason.hidden = false; send.hidden = false; reason.focus(); } }, "Decline with reason")),
+      reason, send));
+  } else card.append(h("p", { class: "intro" }, "Tap the Review link inside a Discord application to decide on it here."));
+  card.append(info, h("h2", {}, "Decisions"), listBox, h("div", { class: "row" }, h("button", { class: "btn ghost sm", type: "button", onclick: () => { store.del("ka-gh"); drawView(); } }, "Remove token")));
+  drawList();
+  return card;
+}
+
+/* ---------- settings ---------- */
+const CFG = {
+  FB_URL: "https://discord-app-38387-default-rtdb.asia-southeast1.firebasedatabase.app", // shared database for friends and applications
+  FRIEND_WEBHOOK: "https://discord.com/api/webhooks/1576951959859236985/M72-DRhI_N1GErnJPkjklb4LIHJWB9WE0-8ur1aC9AxpDtN6KcBucU3bBeg2qNuoviTx", // Friend role announcements
+  WEBHOOK_URL: "https://discord.com/api/webhooks/1576391597765951798/Ro5U2Mt2hWUXAT59GxKj-gRqEo2bf-7vlT5G_0_L4coL-6zPGvupTU7FdqSYK019yN5g", // the owner's private Discord channel webhook
+  SITE_SECRET: "1eafdff7a7464762b4f3d419c2890987", // signs backup codes and email links
+  EMAILJS: { service: "service_ph62vit", template: "template_1fftx8i", key: "pAv_OJEsJBr70cXZM" }, // optional: fill these three (see the Profile tab) to send real emails
+  USERS: "https://users.roproxy.com",
+  THUMBS: "https://thumbnails.roproxy.com",
+};
+const MAX_BYTES = 8 * 1024 * 1024;
+const COOLDOWN_MS = 5 * 60 * 1000;
+const state = { tab: "tester", acct: null, pending: null, decisions: {} };
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+state.acct = store.get("ka-acct");
+const show = (el, kind, text) => { el.hidden = false; el.className = "msg " + kind; el.textContent = text; };
+const hide = (el) => { el.hidden = true; };
+
+/* ---------- Roblox connect ---------- */
+let lastErr = "";
+async function tryFetch(url, opts) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 7000);
+  try {
+    const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts || {}));
+    if (!r.ok) { lastErr = "HTTP " + r.status; return null; }
+    return await r.json();
+  } catch (e) { lastErr = String(e && e.name === "AbortError" ? "timeout" : (e && e.message) || e); return null; }
+  finally { clearTimeout(timer); }
+}
+/* Roblox blocks direct browser calls, so every request races several routes at once and the first answer wins. */
+async function routeFetch(url, field, opts) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts || {}));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    let j = JSON.parse(await r.text());
+    if (field) j = JSON.parse(j[field]);
+    if (!j || typeof j !== "object" || j.errors) throw new Error("bad answer");
+    return j;
+  } catch (e) { lastErr = String(e && e.name === "AbortError" ? "timeout" : (e && e.message) || e); throw e; }
+  finally { clearTimeout(timer); }
+}
+async function rbxGet(host, path) {
+  const real = "https://" + host + ".roblox.com" + path;
+  const enc = encodeURIComponent(real);
+  const routes = [
+    ["https://" + host + ".roproxy.com" + path], [real],
+    ["https://corsproxy.io/?url=" + enc], ["https://api.allorigins.win/raw?url=" + enc], ["https://api.allorigins.win/get?url=" + enc, "contents"],
+    ["https://api.codetabs.com/v1/proxy/?quest=" + enc], ["https://thingproxy.freeboard.io/fetch/" + real], ["https://cors.eu.org/" + real], ["https://yacdn.org/proxy/" + real],
+  ];
+  const hit = RBX_CACHE.get(real);
+  if (hit && Date.now() - hit.t < 4000) return hit.j;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try { const j = await Promise.any(routes.map(([u, f]) => routeFetch(u, f))); RBX_CACHE.set(real, { j, t: Date.now() }); return j; }
+    catch (e) { /* every route failed, try the whole set once more */ }
+  }
+  throw new Error("net");
+}
+const RBX_CACHE = new Map();
+/* Fresh read for data that changes (the profile description). A unique number is added to every request so no proxy can answer
+   with an old copy, and when the answer must contain a given text, ANY route that shows it wins (an old copy never hides it). */
+async function rbxGetFresh(host, path, want, grace) {
+  const path2 = path + (path.includes("?") ? "&" : "?") + "_=" + Date.now() + Math.floor(Math.random() * 1000);
+  const real = "https://" + host + ".roblox.com" + path2;
+  const enc2 = encodeURIComponent(real);
+  const routes = [
+    ["https://" + host + ".roproxy.com" + path2], [real],
+    ["https://corsproxy.io/?url=" + enc2], ["https://api.allorigins.win/raw?url=" + enc2], ["https://api.allorigins.win/get?url=" + enc2, "contents"],
+    ["https://api.codetabs.com/v1/proxy/?quest=" + enc2], ["https://thingproxy.freeboard.io/fetch/" + real], ["https://cors.eu.org/" + real], ["https://yacdn.org/proxy/" + real],
+  ];
+  return new Promise((resolve, reject) => {
+    let pending = routes.length, first = null, done = false;
+    for (const [u, f] of routes) {
+      routeFetch(u, f).then((j) => {
+        if (done) return;
+        if (!want) { done = true; resolve(j); return; }
+        if (want(j)) { done = true; resolve(j); return; }
+        if (!first) { first = j; if (grace) setTimeout(() => { if (!done) { done = true; resolve(first); } }, grace); }
+      }).catch(() => {}).finally(() => {
+        if (done) return;
+        if (--pending === 0) { done = true; if (first) resolve(first); else reject(new Error("net")); }
+      });
+    }
+  });
+}
+async function rbxLookup(name) {
+  const body = { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usernames: [name], excludeBannedUsers: true }) };
+  const byName = ["https://users.roproxy.com/v1/usernames/users", "https://users.roblox.com/v1/usernames/users"].map(async (u) => {
+    const j = await routeFetch(u, null, body);
+    return j.data && j.data[0] ? j.data[0] : null; // null = Roblox answered: no such user
+  });
+  const bySearch = (async () => {
+    const j = await rbxGet("users", "/v1/users/search?keyword=" + encodeURIComponent(name) + "&limit=10");
+    const hit = (j.data || []).find((x) => String(x.name).toLowerCase() === name.toLowerCase());
+    if (!hit) throw new Error("no match");
+    return { id: hit.id, name: hit.name, displayName: hit.displayName };
+  })();
+  try { return await Promise.any([...byName, bySearch]); }
+  catch (e) { throw new Error("net"); }
+}
+async function rbxDescription(id, code) {
+  const j = await rbxGetFresh("users", "/v1/users/" + id, code ? (x) => String(x.description || "").includes(code) : null);
+  return j.description || "";
+}
+async function rbxHeadshot(id) {
+  try {
+    const j = await rbxGet("thumbnails", "/v1/users/avatar-headshot?userIds=" + id + "&size=150x150&format=Png&isCircular=false");
+    return j.data && j.data[0] && j.data[0].imageUrl && /^https:\/\//.test(j.data[0].imageUrl) ? j.data[0].imageUrl : "";
+  } catch (e) { return ""; }
+}
+function newCode() {
+  const a = new Uint8Array(4); crypto.getRandomValues(a);
+  return "KA-" + Array.from(a, (b) => b.toString(36).padStart(2, "0")).join("").toUpperCase().slice(0, 6);
+}
+
+async function rbxAvatar(id) {
+  try {
+    const j = await rbxGet("thumbnails", "/v1/users/avatar?userIds=" + id + "&size=420x420&format=Png&isCircular=false");
+    return j.data && j.data[0] && /^https:\/\//.test(j.data[0].imageUrl || "") ? j.data[0].imageUrl : "";
+  } catch (e) { return ""; }
+}
+async function rbxCount(host, path) { try { const j = await rbxGet(host, path); return typeof j.count === "number" ? j.count : null; } catch (e) { return null; } }
+/* Full profile of the account being connected. It re-reads Roblox every few seconds and refreshes when the description or the avatar changes. */
+function profileBox(p, onCode, msg, once) {
+  const img = h("img", { alt: "", width: "120", height: "120", style: "border-radius:14px;background:#1b1f2c;object-fit:cover" });
+  const title = h("b", {}, p.display && p.display !== p.name ? p.display + " (@" + p.name + ")" : "@" + p.name);
+  const meta = h("div", { class: "hint" });
+  const counts = h("div", { class: "hint" });
+  const desc = h("div", { class: "codebox", style: "text-align:left;font-size:13px;letter-spacing:0;white-space:pre-wrap;user-select:text" });
+  const live = h("small", { class: "hint" }, "\u25CF " + t("pfLive"));
+  const refreshBtn = h("button", { class: "btn ghost sm", type: "button", onclick: () => { live.textContent = "\u25CF " + t("pfChecking"); again = true; refresh(false); } }, t("pfRefresh"));
+  const box = h("div", { class: "app" }, h("div", { class: "row" }, img, h("div", {}, title, h("div", {}, "ID " + p.id), meta, counts)), h("span", { class: "lbl" }, t("pfAbout")), desc, h("div", { class: "row" }, live, once ? "" : refreshBtn));
+  let lastDesc = null, lastImg = "", round = 0, stopped = false;
+  let busy = false, again = false;
+  async function refresh(first) {
+    if (stopped) return;
+    if (busy) { again = true; return; }
+    busy = true;
+    try {
+      const [u, av] = await Promise.all([rbxGetFresh("users", "/v1/users/" + p.id, p.code ? (x) => String(x.description || "").includes(p.code) : null, 3000), rbxAvatar(p.id)]);
+      const d = u.description || "";
+      if (!first && (d !== lastDesc || (av && av !== lastImg))) { show(msg, "ok", t("pfChanged")); setTimeout(() => { if (msg.textContent === t("pfChanged")) hide(msg); }, 2500); }
+      lastDesc = d; if (av) { lastImg = av; img.src = av; }
+      desc.textContent = d || t("pfNoDesc");
+      const created = u.created ? new Date(u.created).toLocaleDateString() : "";
+      meta.textContent = (created ? t("pfJoined") + " " + created : "") + (u.isBanned ? " \u2022 banned" : "");
+      if (first || round % 3 === 0) {
+        const [f, fo, fg] = await Promise.all([rbxCount("friends", "/v1/users/" + p.id + "/friends/count"), rbxCount("friends", "/v1/users/" + p.id + "/followers/count"), rbxCount("friends", "/v1/users/" + p.id + "/followings/count")]);
+        counts.textContent = [f != null ? t("pfFriends") + " " + f : "", fo != null ? t("pfFollowers") + " " + fo : "", fg != null ? t("pfFollowing") + " " + fg : ""].filter(Boolean).join(" \u2022 ");
+      }
+      round++;
+      if (p.code && d.includes(p.code)) { stopped = true; live.textContent = t("pfFound"); onCode(); }
+    } catch (e) { live.textContent = "\u25CF " + t("pfLive") + " (" + t("netFail") + ")"; }
+    finally { busy = false; if (again && !stopped) { again = false; refresh(false); } }
+  }
+  refresh(true);
+  if (once) return box;
+  const timer = setInterval(() => { if (stopped || !box.isConnected) { clearInterval(timer); return; } refresh(false); }, 4000);
+  return box;
+}
+
+function loginCard() {
+  const card = h("div", { class: "card" }, h("h2", { k: "loginTitle" }), h("p", { class: "intro", k: "loginIntro" }));
+  const msg = h("div", { class: "msg", hidden: true, role: "status" });
+  const name = h("input", { id: "rbx-name", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+  const find = h("button", { class: "btn", type: "button" }, h("span", { k: "lookup" }));
+  card.append(h("div", { class: "field" }, h("label", { for: "rbx-name", k: "step1" }), h("div", { class: "row" }, h("div", { style: "flex:1;min-width:180px" }, name), find)));
+  const step2 = h("div", { class: "field", hidden: true });
+  card.append(step2, msg, ...moreLogin(msg));
+  const draw2 = () => {
+    const p = state.pending;
+    if (!p) { step2.hidden = true; return; }
+    step2.hidden = false;
+    const copy = h("button", { class: "btn ghost sm", type: "button" }, h("span", { k: "copy" }));
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(p.code); copy.firstChild.textContent = t("copied"); } catch (e) {}
+    });
+    const verify = h("button", { class: "btn", type: "button" }, h("span", { k: "verify" }));
+    const doVerify = async () => {
+      verify.disabled = true; show(msg, "", t("verifying"));
+      try {
+        const d = await rbxDescription(p.id, p.code);
+        if (!d.includes(p.code)) { show(msg, "err", t("codeMissing")); verify.disabled = false; return; }
+        finishLogin({ id: p.id, name: p.name, display: p.display });
+      } catch (e) { show(msg, "err", t("netFail") + " (" + lastErr + ")"); verify.disabled = false; }
+    };
+    verify.addEventListener("click", doVerify);
+    step2.replaceChildren(
+      profileBox(p, doVerify, msg),
+      h("div", { class: "lbl", k: "step2" }),
+      h("p", { class: "hint", k: "step2b" }),
+      h("div", { class: "row" }, h("code", { class: "copy codebig" }, p.code), copy),
+      h("div", { class: "row" }, verify));
+    applyLangInside(step2);
+  };
+  find.addEventListener("click", async () => {
+    const n = name.value.trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(n)) return show(msg, "err", t("notFound"));
+    find.disabled = true; show(msg, "", t("looking"));
+    try {
+      const u = await rbxLookup(n);
+      if (!u) { show(msg, "err", t("notFound")); }
+      else {
+        const old = store.get("ka-pending");
+        state.pending = old && old.id === u.id ? old : { id: u.id, name: u.name, display: u.displayName, code: newCode() };
+        store.set("ka-pending", state.pending);
+        hide(msg); draw2();
+      }
+    } catch (e) { show(msg, "err", t("netFail") + " (" + lastErr + ")"); }
+    find.disabled = false;
+  });
+  state.pending = store.get("ka-pending");
+  if (state.pending) { name.value = state.pending.name; draw2(); }
+  return card;
+}
+
+/* ---------- forms ---------- */
+const FORM_CACHE = {};
+function buildForm(role) {
+  const cfg = ROLES[role];
+  const files = {};
+  const form = h("form", { class: "card", novalidate: true });
+  form.append(h("h2", { k: role }));
+  const sb = statusBox(role);
+  if (sb) form.append(sb);
+  form.append(h("div", { class: "field" }, h("div", { class: "lbl", k: "requirements" }), h("ul", { class: "req-list", "data-list": cfg.req })));
+  for (const [id, type, req, hintKey, extra] of FIELDS[role]) {
+    const fid = role + "-" + id;
+    const labelKey = id === "reason" ? cfg.reason : id;
+    const lab = (for_) => h("label", { for: for_ }, h("span", { k: labelKey }), req && type !== "check" ? h("span", { class: "star" }, " *") : "");
+    let ctl;
+    if (type === "text" || type === "number") {
+      const locked = id === "username" || id === "userid";
+      ctl = h("input", { id: fid, name: id, type: type === "text" ? "text" : "number", min: type === "number" ? "0" : false, inputmode: type === "number" ? "numeric" : false, autocomplete: "off", readonly: locked });
+      if (locked) ctl.value = id === "username" ? state.acct.name : String(state.acct.id);
+    } else if (type === "textarea") ctl = h("textarea", { id: fid, name: id });
+    else if (type === "select") ctl = h("select", { id: fid, name: id }, extra.map((k) => h("option", { value: k, k })));
+    else if (type === "check") {
+      form.append(h("label", { class: "check", for: fid }, h("input", { id: fid, name: id, type: "checkbox" }), h("span", { k: "agree" })));
+      continue;
+    } else if (type === "file") {
+      const input = h("input", { id: fid, name: id, type: "file", accept: extra });
+      const link = h("input", { id: fid + "-link", name: id + "-link", type: "text", ph: "orLink", autocomplete: "off" });
+      input.addEventListener("change", () => {
+        const f = input.files && input.files[0];
+        if (f && f.size > MAX_BYTES) { input.value = ""; files[id] = null; show(status, "err", t("fileMax")); return; }
+        files[id] = f || null;
+      });
+      form.append(h("div", { class: "field" }, lab(fid), h("div", { class: "filebox" }, input, h("span", { class: "or", k: "orLink" }), link), hintKey ? h("p", { class: "hint", k: hintKey }) : ""));
+      continue;
+    }
+    const hint = hintKey ? h("p", { class: "hint", k: hintKey }) : id === "userid" || id === "username" ? h("p", { class: "hint", k: "locked" }) : id === "reason" ? h("p", { class: "hint", k: "reason_h" }) : "";
+    form.append(h("div", { class: "field" }, lab(fid), ctl, hint));
+  }
+  const btn = h("button", { class: "btn", type: "submit" }, h("span", { k: "submit" }));
+  const status = h("div", { class: "msg", hidden: true, role: "status" });
+  form.append(h("div", { class: "row" }, btn), status);
+
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    hide(status);
+    if (!state.acct) return show(status, "err", t("needLogin"));
+    if (CFG.WEBHOOK_URL.indexOf("https://") !== 0) return show(status, "err", t("noHook"));
+    const last = store.get("ka-last-" + role);
+    if (last && Date.now() - last < COOLDOWN_MS) return show(status, "err", t("wait"));
+    const v = (id) => (form.elements[id] ? form.elements[id].value.trim() : "");
+    const missing = [];
+    for (const [id, type, req] of FIELDS[role]) {
+      if (!req) continue;
+      if (type === "check") { if (!form.elements[id].checked) missing.push(t(id)); continue; }
+      if (type === "file") { if (!files[id] && !v(id + "-link")) missing.push(t(id)); continue; }
+      if (!v(id)) missing.push(t(id === "reason" ? cfg.reason : id));
+    }
+    if (missing.length) return show(status, "err", t("need") + missing.join(", "));
+    if (v("reason").length < 40) return show(status, "err", t("need") + t("reason_h"));
+    if (role === "tester") {
+      const n = v("bugs").split("\n").filter((x) => x.trim().length > 2).length;
+      if (n < 10) return show(status, "err", t("need") + t("bugs") + " (" + n + "/10)");
+    }
+    let total = 0;
+    for (const [id, type] of FIELDS[role]) {
+      if (type !== "file") continue;
+      const l = v(id + "-link");
+      if (l && !/^https:\/\//i.test(l)) return show(status, "err", t("need") + t(id) + " (https://)");
+      if (files[id]) total += files[id].size;
+    }
+    if (total > 9 * 1024 * 1024) return show(status, "err", t("tooBig"));
+    btn.disabled = true; show(status, "", t("sending"));
+    try {
+      const A = state.acct;
+      const trunc = (x, n) => { x = String(x); return x.length > n ? x.slice(0, n - 1) + "…" : x; };
+      const fields = [];
+      const add = (name, val, inline) => { if (val !== "" && val != null) fields.push({ name: trunc(name, 250), value: trunc(val, 1000), inline: !!inline }); };
+      const fd = new FormData();
+      let n = 0;
+      add("Role", t(cfg.name), true);
+      add("Roblox", A.name + " (" + A.id + ")", true);
+      add("Profile", "https://www.roblox.com/users/" + A.id + "/profile");
+      add("Review (owner only)", location.origin + location.pathname + "?r=" + b64u({ userId: A.id, name: A.name, role }));
+      for (const [id, type] of FIELDS[role]) {
+        if (id === "username" || id === "userid" || id === "reason" || type === "check") continue;
+        if (type === "file") {
+          const l = v(id + "-link");
+          if (files[id]) { fd.append("files[" + n + "]", files[id], files[id].name); add(TX.en[id] || id, "attached: " + files[id].name); n++; }
+          else if (l) add(TX.en[id] || id, l);
+        } else if (type === "select") add(TX.en[id] || id, TX.en[v(id)] || v(id), true);
+        else add(TX.en[id] || id, v(id), type !== "textarea");
+      }
+      const embed = { title: "New " + TX.en[cfg.name] + " application", url: "https://www.roblox.com/users/" + A.id + "/profile", color: { tester: 0x50ff8c, admin: 0x3d9bff, builder: 0xff8a1f }[role], description: trunc(v("reason"), 3800), fields: fields.slice(0, 24), timestamp: new Date().toISOString() };
+      if (A.img) embed.thumbnail = { url: A.img };
+      fd.append("payload_json", JSON.stringify({ username: "KickArena Staff Desk", embeds: [embed] }));
+      const r = await fetch(CFG.WEBHOOK_URL + (CFG.WEBHOOK_URL.includes("?") ? "&" : "?") + "wait=true", { method: "POST", body: fd });
+      if (!r.ok) throw new Error("send");
+      saveApplicationCopy(role, A, v, { files });
+      store.set("ka-last-" + role, Date.now());
+      store.set("ka-sent-" + role, Date.now());
+      show(status, "ok", t("okSent"));
+    } catch (e) { show(status, "err", t("sendFail")); }
+    btn.disabled = false;
+  });
+  return form;
+}
+
+/* ---------- views ---------- */
+
+/* ---------- Codes (Developer and Staff only) ---------- */
+Object.assign(TX.en, {
+  codes: "Codes", codesIntro: "Make redeem codes for KickArena. Players enter them in the game's Codes menu. Every code works for one account only, and a code can be used by at most 2 players.",
+  cdReward: "Reward", cdKick: "A kick", cdKicks: "Kicks", cdPick: "Pick a kick", cdAmount: "Amount of Kicks", cdInf: "Infinite", cdExpiry: "Expires", cdUses: "Max uses", cdMake: "Generate code", cdCopy: "Copy", cdCopied: "Copied!",
+  cdBadge: "Unlocks it permanently", cdReq: "Gives {n} Kicks to equip it", cdActive: "Codes you made", cdNone: "No codes yet.", cdNever: "Never expires", cdExpired: "Expired", cdDelete: "Delete", cdHidden: "Code hidden (made on another device)", cdNeedToken: "One time setup: paste your GitHub token so codes can be sent to the game. It stays only in this browser.", cdRestricted: "Only the Developer and Staff can open this page.",
+});
+Object.assign(TX.id, {
+  codes: "Kode", codesIntro: "Buat kode redeem untuk KickArena. Pemain memasukkannya di menu Codes dalam game. Satu kode hanya bisa dipakai sekali per akun, dan maksimal 2 pemain.",
+  cdReward: "Hadiah", cdKick: "Sebuah kick", cdKicks: "Kicks", cdPick: "Pilih kick", cdAmount: "Jumlah Kicks", cdInf: "Tak terbatas", cdExpiry: "Kedaluwarsa", cdUses: "Maks pemakaian", cdMake: "Buat kode", cdCopy: "Salin", cdCopied: "Tersalin!",
+  cdBadge: "Terbuka permanen", cdReq: "Memberi {n} Kicks untuk memakainya", cdActive: "Kode yang kamu buat", cdNone: "Belum ada kode.", cdNever: "Tidak kedaluwarsa", cdExpired: "Kedaluwarsa", cdDelete: "Hapus", cdHidden: "Kode disembunyikan (dibuat di perangkat lain)", cdNeedToken: "Setup sekali: tempel token GitHub supaya kode bisa dikirim ke game. Hanya tersimpan di browser ini.", cdRestricted: "Halaman ini hanya untuk Developer dan Staff.",
+});
+// Every kick in KickArena that a code can give. "u" = a badge kick (the code unlocks it), a number = the kick is bought with Kicks (the code gives that many).
+const KICK_LIST = [
+  ["FrostFire", "Frost Fire Kick", "u"], ["Dizzy", "Dizzy Kick", "u"], ["Crazy", "Crazy Kick", "u"], ["Plasma", "Plasma Kick", "u"], ["Error", "Error Kick", "u"], ["Joris", "Joris Kick", "u"],
+  ["Lightning", "Lightning Kick", "u"], ["Gold", "Gold Stone Kick", "u"], ["Tycoon", "Master Tycoon Kick", "u"], ["SixPack", "Six Pack Kick", "u"], ["Mirror", "Mirror Kick", "u"], ["Painting", "Painting Kick", "u"],
+  ["Stone", "Stone Kick", 30], ["Beach", "Beach Kick", 84], ["Ice", "Ice Kick", 130], ["Fire", "Fire Kick", 160], ["Wind", "Wind Kick", 453], ["Devil", "666 Kick", 666], ["Smile", "Smile Kick", 1000],
+  ["Wood", "Wood Kick", 2000], ["Pencil", "Pencil Kick", 3000], ["Robber", "Robber Kick", 4000], ["God", "God's Kick", 100000],
+];
+const CD_EXPIRY = [["1 hour", 3600], ["6 hours", 21600], ["1 day", 86400], ["7 days", 604800], ["30 days", 2592000], ["Never", 0]];
+const canCodes = () => !!state.acct && (state.acct.id === OWNER_ID || roster().some((x) => x.id === state.acct.id && (x.roleKey === "dev" || x.roleKey === "admin")));
+function makeCode() {
+  const d = new Uint32Array(9), l = new Uint32Array(11);
+  crypto.getRandomValues(d); crypto.getRandomValues(l);
+  return "KA_CD-" + Array.from(d, (n) => n % 10).join("") + Array.from(l, (n) => String.fromCharCode(65 + (n % 26))).join("");
+}
+async function sha256hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function ghCodes(method, body) {
+  return fetch("https://api.github.com/repos/" + REPO + "/contents/codes.json", {
+    method, headers: { Authorization: "Bearer " + store.get("ka-gh"), Accept: "application/vnd.github+json" }, body: body ? JSON.stringify(body) : undefined,
+  });
+}
+async function saveCodes(change) { // change(list) returns the new list
+  for (let tries = 0; tries < 3; tries++) {
+    const g = await ghCodes("GET");
+    let sha, list = [];
+    if (g.status === 200) { const j = await g.json(); sha = j.sha; try { list = JSON.parse(b64utf8(j.content)).codes || []; } catch (e) { list = []; } }
+    else if (g.status === 401 || g.status === 403) throw new Error("the token was refused");
+    else if (g.status !== 404) throw new Error("GitHub " + g.status);
+    const now = Math.floor(Date.now() / 1000);
+    list = change(list).filter((c) => !c.e || c.e > now - 7 * 86400);
+    const body = { message: "Update codes", content: utf8b64(JSON.stringify({ codes: list }, null, 2)) };
+    if (sha) body.sha = sha;
+    const p = await ghCodes("PUT", body);
+    if (p.ok) return list;
+    if (p.status !== 409 && p.status !== 422) throw new Error("GitHub " + p.status);
+  }
+  throw new Error("GitHub conflict");
+}
+function codeText(c) {
+  const k = KICK_LIST.find((x) => x[0] === c.v);
+  return c.t === "kick" ? (k ? k[1] : c.v) : c.v < 0 ? "Infinite Kicks" : Number(c.v).toLocaleString("en-US") + " Kicks";
+}
+function codesCard() {
+  const card = h("div", { class: "card" }, h("h2", {}, t("codes")));
+  if (!canCodes()) { card.append(h("p", { class: "intro" }, t("cdRestricted"))); return card; }
+  const info = h("div", { class: "msg", hidden: true });
+  if (!store.get("ka-gh")) {
+    const tok = h("input", { id: "cd-token", type: "text", placeholder: "GitHub token", autocomplete: "off" });
+    card.append(h("p", { class: "intro" }, t("cdNeedToken")), h("div", { class: "field" }, h("label", { for: "cd-token" }, "GitHub token"), tok),
+      h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => { const v = tok.value.trim(); if (v.length < 20) return show(info, "err", "That does not look like a token."); store.set("ka-gh", v); drawView(); } }, "Save token")), info);
+    return card;
+  }
+  const form = { mode: "kick", kick: "", amount: "1000", inf: false, expiry: "7 days", uses: 2 };
+  const kickBox = h("div", { class: "field" });
+  const amountBox = h("div", { class: "field" });
+  const result = h("div", { class: "field", hidden: true });
+  const listBox = h("div", { class: "field" });
+  const modeBtns = {};
+  const draw = () => {
+    for (const k in modeBtns) modeBtns[k].setAttribute("aria-pressed", String(form.mode === k));
+    kickBox.hidden = form.mode !== "kick"; amountBox.hidden = form.mode !== "kicks";
+  };
+  const seg = h("div", { class: "seg" }, ...[["kick", "cdKick"], ["kicks", "cdKicks"]].map(([k, label]) => (modeBtns[k] = h("button", { type: "button", onclick: () => { form.mode = k; draw(); } }, t(label)))));
+  const kbtns = KICK_LIST.map(([key, name, how]) => {
+    const b = h("button", { class: "kopt", type: "button", "aria-pressed": "false", onclick: () => { form.kick = key; kbtns.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); } },
+      h("b", {}, name), h("small", {}, how === "u" ? t("cdBadge") : t("cdReq").replace("{n}", how.toLocaleString("en-US"))));
+    return b;
+  });
+  kickBox.append(h("span", { class: "lbl" }, t("cdPick") + " (" + KICK_LIST.length + ")"), h("div", { class: "kgrid" }, ...kbtns));
+  const amount = h("input", { id: "cd-amount", type: "number", min: "1", step: "1", value: "1000" });
+  amount.addEventListener("input", () => { form.amount = amount.value; form.inf = false; infBtn.setAttribute("aria-pressed", "false"); });
+  const infBtn = h("button", { type: "button", "aria-pressed": "false", onclick: () => { form.inf = !form.inf; infBtn.setAttribute("aria-pressed", String(form.inf)); } }, "∞ " + t("cdInf"));
+  amountBox.append(h("label", { for: "cd-amount" }, t("cdAmount")), amount,
+    h("div", { class: "seg" }, ...[100, 500, 1000, 10000, 100000].map((n) => h("button", { type: "button", onclick: () => { amount.value = n; form.amount = String(n); form.inf = false; infBtn.setAttribute("aria-pressed", "false"); } }, n.toLocaleString("en-US"))), infBtn));
+  const expSel = h("select", { id: "cd-exp" }, ...CD_EXPIRY.map(([k]) => h("option", { value: k, selected: k === form.expiry }, k)));
+  expSel.addEventListener("change", () => { form.expiry = expSel.value; });
+  const useSel = h("select", { id: "cd-uses" }, h("option", { value: "1" }, "1"), h("option", { value: "2", selected: true }, "2"));
+  useSel.addEventListener("change", () => { form.uses = Number(useSel.value); });
+  const mine = () => store.get("ka-mycodes") || [];
+  async function drawList(list) {
+    const known = mine();
+    const now = Math.floor(Date.now() / 1000);
+    listBox.replaceChildren(h("span", { class: "lbl" }, t("cdActive")));
+    if (!list.length) listBox.append(h("p", { class: "hint" }, t("cdNone")));
+    for (const c of list) {
+      const mineCode = known.find((m) => m.h === c.h);
+      const state_ = c.e && c.e <= now ? t("cdExpired") : c.e ? new Date(c.e * 1000).toLocaleString() : t("cdNever");
+      listBox.append(h("div", { class: "app" },
+        h("div", { class: "row" }, h("b", {}, codeText(c)), h("span", { class: "pill " + (c.e && c.e <= now ? "rejected" : "approved") }, state_), h("small", {}, t("cdUses") + ": " + c.u)),
+        mineCode ? h("div", { class: "codebox" }, mineCode.code) : h("small", { class: "hint" }, t("cdHidden")),
+        h("button", { class: "btn ghost sm", type: "button", onclick: async () => {
+          show(info, "", "Saving...");
+          try { const l = await saveCodes((x) => x.filter((y) => y.h !== c.h)); store.set("ka-mycodes", mine().filter((m) => m.h !== c.h)); show(info, "ok", "Deleted."); drawList(l); }
+          catch (e) { show(info, "err", "Could not save (" + e.message + ")."); }
+        } }, t("cdDelete"))));
+    }
+  }
+  const make = h("button", { class: "btn", type: "button", onclick: async () => {
+    let entry;
+    if (form.mode === "kick") {
+      if (!form.kick) return show(info, "err", t("cdPick") + ".");
+      entry = { t: "kick", v: form.kick };
+    } else {
+      const n = form.inf ? -1 : Math.floor(Number(form.amount));
+      if (!form.inf && (!Number.isFinite(n) || n < 1 || n > 1e11)) return show(info, "err", "Enter an amount from 1 to 100,000,000,000, or choose Infinite.");
+      entry = { t: "kicks", v: n };
+    }
+    const secs = CD_EXPIRY.find((x) => x[0] === form.expiry)[1];
+    const code = makeCode();
+    entry.h = await sha256hex(code);
+    entry.e = secs ? Math.floor(Date.now() / 1000) + secs : 0;
+    entry.u = Math.min(2, Math.max(1, form.uses));
+    entry.b = state.acct.name;
+    show(info, "", "Sending to the game...");
+    make.disabled = true;
+    try {
+      const list = await saveCodes((l) => l.concat([entry]));
+      store.set("ka-mycodes", mine().concat([{ code, h: entry.h }]).slice(-60));
+      result.hidden = false;
+      const copy = h("button", { class: "btn", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(code); } catch (e) { const r = document.createRange(); r.selectNodeContents(box); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); } copy.textContent = t("cdCopied"); setTimeout(() => { copy.textContent = t("cdCopy"); }, 1600); } }, t("cdCopy"));
+      const box = h("div", { class: "codebox" }, code);
+      result.replaceChildren(box, h("div", { class: "row" }, copy), h("small", { class: "hint" }, codeText(entry) + " • " + t("cdUses") + " " + entry.u + " • " + (entry.e ? new Date(entry.e * 1000).toLocaleString() : t("cdNever"))));
+      show(info, "ok", "Ready. The game picks it up within about 2 minutes.");
+      drawList(list);
+    } catch (e) { show(info, "err", "Could not save (" + e.message + "). Check the token and try again."); }
+    make.disabled = false;
+  } }, t("cdMake"));
+  card.append(h("p", { class: "intro" }, t("codesIntro")), h("div", { class: "field" }, h("span", { class: "lbl" }, t("cdReward")), seg), kickBox, amountBox,
+    h("div", { class: "row" }, h("div", { class: "field" }, h("label", { for: "cd-exp" }, t("cdExpiry")), expSel), h("div", { class: "field" }, h("label", { for: "cd-uses" }, t("cdUses")), useSel)),
+    make, info, result, listBox,
+    h("div", { class: "row" }, h("button", { class: "btn ghost sm", type: "button", onclick: () => { store.del("ka-gh"); drawView(); } }, "Remove token")));
+  draw();
+  ghCodes("GET").then(async (g) => { if (g.status === 200) { const j = await g.json(); try { drawList(JSON.parse(b64utf8(j.content)).codes || []); } catch (e) { drawList([]); } } else drawList([]); }).catch(() => drawList([]));
+  return card;
+}
+
+
+/* ---------- Friends: add Roblox friends, earn "Friend of ..." roles ---------- */
+Object.assign(TX.en, {
+  friends: "Friends", frIntro: "Search a Roblox username or user ID, open their profile and send a friend request. When you are friends on Roblox with the Developer, Staff, a Tester or a Builder, press Check to earn the matching Friend role.",
+  frSearch: "Username or user ID", frFind: "Search", frOpen: "Open on Roblox", frSave: "Save to my list", frSaved: "Saved", frCheck: "Check my friendships", frChecking: "Checking your Roblox friends...",
+  frMine: "My list", frNone: "Nobody saved yet.", frRoles: "Your Friend roles", frNoRoles: "No Friend role yet. Become friends with a Developer, Staff, Tester or Builder on Roblox, then press Check.", frFriend: "Friends", frNot: "Not friends yet",
+  frNotFound: "No Roblox user found.", frErr: "Could not read your Roblox friends. Make sure your friends list is public, then try again.", frOf: "FRIEND OF", frNew: "New Friend role earned: ",
+});
+Object.assign(TX.id, {
+  friends: "Teman", frIntro: "Cari username atau user ID Roblox, buka profilnya dan kirim permintaan pertemanan. Kalau sudah berteman di Roblox dengan Developer, Staff, Tester atau Builder, tekan Cek untuk mendapat role Friend yang sesuai.",
+  frSearch: "Username atau user ID", frFind: "Cari", frOpen: "Buka di Roblox", frSave: "Simpan ke daftarku", frSaved: "Tersimpan", frCheck: "Cek pertemanan saya", frChecking: "Mengecek teman Roblox kamu...",
+  frMine: "Daftarku", frNone: "Belum ada yang disimpan.", frRoles: "Role Friend kamu", frNoRoles: "Belum ada role Friend. Berteman dulu dengan Developer, Staff, Tester atau Builder di Roblox, lalu tekan Cek.", frFriend: "Berteman", frNot: "Belum berteman",
+  frNotFound: "Pengguna Roblox tidak ditemukan.", frErr: "Tidak bisa membaca teman Roblox kamu. Pastikan daftar teman tidak privat, lalu coba lagi.", frOf: "TEMAN DARI", frNew: "Role Friend baru: ",
+});
+const frKey = () => "ka-friends-" + state.acct.id;
+async function rbxById(id) {
+  const j = await rbxGet("users", "/v1/users/" + id);
+  return j && j.id ? { id: j.id, name: j.name, displayName: j.displayName } : null;
+}
+async function myFriendIds() {
+  const ids = new Set();
+  const j = await rbxGet("friends", "/v1/users/" + state.acct.id + "/friends");
+  for (const f of j.data || []) ids.add(f.id);
+  return ids;
+}
+function friendRoleTag(rk, name) {
+  const tg = TAGS[rk];
+  return h("span", { class: "tag " + tg[1], title: name || "" }, t("frOf") + " " + tg[0].replace(/^[^A-Z]+/, ""));
+}
+async function announceFriendRoles(fresh) {
+  if (!fresh.length || !CFG.FRIEND_WEBHOOK) return;
+  const lines = fresh.map((x) => "**" + state.acct.name + "** is now **Friend of " + TAGS[x.roleKey][0].replace(/^[^A-Z]+/, "") + "** (" + x.name + ")").join("\n");
+  try { await fetch(CFG.FRIEND_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "KickArena Friends", embeds: [{ title: "New Friend role", description: lines, color: 4037631, url: "https://www.roblox.com/users/" + state.acct.id + "/profile" }] }) }); } catch (e) { /* the role still shows on the site */ }
+}
+function friendsCard() {
+  const card = h("div", { class: "card" }, h("h2", {}, t("friends")), h("p", { class: "intro" }, t("frIntro")));
+  const info = h("div", { class: "msg", hidden: true });
+  const resultBox = h("div", { class: "field" });
+  const listBox = h("div", { class: "field" });
+  const rolesBox = h("div", { class: "field" });
+  let friendSet = null;
+  const mine = () => store.get(frKey()) || [];
+  const roleOfId = (id) => roster().filter((m) => m.id === id);
+  function drawRoles() {
+    rolesBox.replaceChildren(h("span", { class: "lbl" }, t("frRoles")));
+    if (!friendSet) { rolesBox.append(h("p", { class: "hint" }, t("frNoRoles"))); return; }
+    const earned = roster().filter((m) => m.id !== state.acct.id && friendSet.has(m.id));
+    if (!earned.length) { rolesBox.append(h("p", { class: "hint" }, t("frNoRoles"))); return; }
+    const seen = new Set();
+    const wrap = h("div", { class: "row" });
+    for (const m of earned) { if (seen.has(m.roleKey)) continue; seen.add(m.roleKey); wrap.append(friendRoleTag(m.roleKey, m.name)); }
+    rolesBox.append(wrap, h("small", { class: "hint" }, earned.map((m) => m.name).join(", ")));
+  }
+  function personRow(u, saved) {
+    const img = h("img", { alt: "", width: "44", height: "44", style: "border-radius:10px;background:#222" });
+    rbxHeadshot(u.id).then((src) => { if (src) img.src = src; });
+    const tags = h("div", { class: "row" }, ...roleOfId(u.id).map((m) => h("span", { class: "tag " + TAGS[m.roleKey][1] }, TAGS[m.roleKey][0])));
+    const status = h("small", { class: "hint" }, friendSet ? (friendSet.has(u.id) ? t("frFriend") : t("frNot")) : "");
+    const head = saved ? h("div", { class: "row" }, img, h("div", {}, h("b", {}, u.displayName && u.displayName !== u.name ? u.displayName + " (@" + u.name + ")" : u.name), h("div", {}, "ID " + u.id))) : profileBox({ id: u.id, name: u.name, display: u.displayName }, () => {}, info, true);
+    const row = h("div", { class: "app" }, head, tags, status,
+      h("div", { class: "row" }, h("a", { class: "btn ghost sm", href: "https://www.roblox.com/users/" + u.id + "/profile", target: "_blank", rel: "noopener noreferrer" }, t("frOpen"))));
+    if (!saved) {
+      const done = mine().some((x) => x.id === u.id);
+      const b = h("button", { class: "btn sm", type: "button", disabled: done, onclick: () => { store.set(frKey(), mine().concat([{ id: u.id, name: u.name, displayName: u.displayName }]).slice(-80)); b.disabled = true; b.textContent = t("frSaved"); drawList(); } }, done ? t("frSaved") : t("frSave"));
+      row.lastChild.append(b);
+    } else {
+      row.lastChild.append(h("button", { class: "btn ghost sm", type: "button", onclick: () => { store.set(frKey(), mine().filter((x) => x.id !== u.id)); drawList(); } }, "✕"));
+    }
+    return row;
+  }
+  function drawList() {
+    listBox.replaceChildren(h("span", { class: "lbl" }, t("frMine")));
+    const list = mine();
+    if (!list.length) listBox.append(h("p", { class: "hint" }, t("frNone")));
+    for (const u of list) listBox.append(personRow(u, true));
+  }
+  const input = h("input", { id: "fr-q", type: "text", placeholder: t("frSearch"), autocomplete: "off", maxlength: "40" });
+  async function find() {
+    const q = input.value.trim().replace(/^@/, "");
+    if (!q) return;
+    show(info, "", "...");
+    resultBox.replaceChildren();
+    try {
+      const u = /^\d{1,12}$/.test(q) ? await rbxById(q) : await rbxLookup(q);
+      if (!u) return show(info, "err", t("frNotFound"));
+      hide(info);
+      resultBox.append(personRow({ id: Number(u.id), name: u.name, displayName: u.displayName }, false));
+    } catch (e) { show(info, "err", t("netFail") + " (" + (lastErr || e.message) + ")"); }
+  }
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") find(); });
+  async function check() {
+    show(info, "", t("frChecking"));
+    try {
+      friendSet = await myFriendIds();
+      hide(info);
+      const known = store.get("ka-friend-roles") || [];
+      const fresh = roster().filter((m) => m.id !== state.acct.id && friendSet.has(m.id) && !known.includes(state.acct.id + ":" + m.id + ":" + m.roleKey));
+      if (fresh.length) {
+        store.set("ka-friend-roles", known.concat(fresh.map((m) => state.acct.id + ":" + m.id + ":" + m.roleKey)));
+        show(info, "ok", t("frNew") + fresh.map((m) => t("frOf") + " " + TAGS[m.roleKey][0].replace(/^[^A-Z]+/, "")).join(", "));
+        announceFriendRoles(fresh);
+      }
+      drawRoles(); drawList();
+    } catch (e) { show(info, "err", t("frErr")); }
+  }
+  card.append(h("div", { class: "field" }, h("label", { for: "fr-q" }, t("frSearch")), input, h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: find }, t("frFind")))), resultBox,
+    rolesBox, h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: check }, t("frCheck"))), info, listBox);
+  drawRoles(); drawList();
+  return card;
+}
+
+
+/* ---------- Friends hub (shared data in Firebase Realtime Database) ---------- */
+Object.assign(TX.en, {
+  fbOff: "The shared database is not set up.", fbFail: "Could not reach the shared database. Try again.",
+  fhIntro: "Add friends on this site. The other person gets your request and can Accept or Decline. Friends of a Developer, Staff, Tester or Builder earn a Friend role.",
+  fhAdd: "Add friend", fhHint: "Enter their current Roblox username or user ID. They must have opened this site once.", fhSend: "Send request",
+  fhNoUser: "That player has not opened this site yet.", fhSelf: "You cannot add yourself.", fhAlready: "You are already friends.", fhSentOk: "Request sent to {n}.", fhDup: "Request already sent.",
+  fhIn: "Requests for you", fhNoIn: "No requests right now.", fhAccept: "Accept", fhDecline: "Decline", fhFriends: "Your friends", fhNoFr: "No friends yet.", fhRemove: "Remove",
+  fhRoles: "Your Friend roles", fhNoRoles: "No Friend role yet. Become friends with a Developer, Staff, Tester or Builder.", fhNowFriends: "You are now friends with {n}.",
+  fhCmd: "Commands", fhCmdHint: "Type a command and press Run. Results are also sent to Discord.", fhRun: "Run", fhUnknown: "Unknown command. Try: /check friend role, /check my friends, /check application, /recommended pick", fhStaffOnly: "Only Developer and Staff can use this command.",
+  fhNoApps: "No applications yet.", fhGood: "SUITABLE", fhMaybe: "MAYBE", fhBad: "NOT SUITABLE", fhNote: "Automatic rating from the answers (length, detail, proof). The owner always decides.",
+});
+Object.assign(TX.id, {
+  fbOff: "Database bersama belum diatur.", fbFail: "Tidak bisa menjangkau database bersama. Coba lagi.",
+  fhIntro: "Tambah teman di website ini. Orangnya menerima permintaanmu dan bisa Accept atau Decline. Teman dari Developer, Staff, Tester atau Builder mendapat role Friend.",
+  fhAdd: "Tambah teman", fhHint: "Masukkan username Roblox saat ini atau user ID. Mereka harus pernah membuka website ini.", fhSend: "Kirim permintaan",
+  fhNoUser: "Pemain itu belum pernah membuka website ini.", fhSelf: "Tidak bisa menambah diri sendiri.", fhAlready: "Kalian sudah berteman.", fhSentOk: "Permintaan dikirim ke {n}.", fhDup: "Permintaan sudah terkirim.",
+  fhIn: "Permintaan untukmu", fhNoIn: "Belum ada permintaan.", fhAccept: "Terima", fhDecline: "Tolak", fhFriends: "Temanmu", fhNoFr: "Belum ada teman.", fhRemove: "Hapus",
+  fhRoles: "Role Friend kamu", fhNoRoles: "Belum ada role Friend. Berteman dengan Developer, Staff, Tester atau Builder.", fhNowFriends: "Kamu sekarang berteman dengan {n}.",
+  fhCmd: "Perintah", fhCmdHint: "Ketik perintah lalu tekan Jalankan. Hasil juga dikirim ke Discord.", fhRun: "Jalankan", fhUnknown: "Perintah tidak dikenal. Coba: /check friend role, /check my friends, /check application, /recommended pick", fhStaffOnly: "Hanya Developer dan Staff yang bisa memakai perintah ini.",
+  fhNoApps: "Belum ada pendaftaran.", fhGood: "LAYAK", fhMaybe: "PERTIMBANGKAN", fhBad: "TIDAK LAYAK", fhNote: "Penilaian otomatis dari jawaban (panjang, detail, bukti). Keputusan tetap di owner.",
+});
+async function fb(method, path, body) {
+  if (!CFG.FB_URL || CFG.FB_URL.indexOf("https://") !== 0) throw new Error("off");
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(CFG.FB_URL.replace(/\/+$/, "") + "/" + path + ".json", { method, signal: ctl.signal, headers: body === undefined ? {} : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+    if (!r.ok) throw new Error("http " + r.status);
+    return await r.json();
+  } finally { clearTimeout(tm); }
+}
+const fbGet = (p) => fb("GET", p), fbPut = (p, v) => fb("PUT", p, v), fbDel = (p) => fb("DELETE", p), fbPatch = (p, v) => fb("PATCH", p, v);
+const fbTop = (obj) => Object.entries(obj || {});
+function rateApplication(a) {
+  let s = 0; const why = [];
+  const len = (a.reason || "").length;
+  if (len >= 250) { s += 30; why.push("detailed reason"); } else if (len >= 120) { s += 20; why.push("good reason"); } else if (len >= 40) { s += 10; why.push("short reason"); } else why.push("very short reason");
+  const ex = (a.extra || "").length;
+  if (ex >= 300) { s += 30; why.push("lots of detail"); } else if (ex >= 120) { s += 20; } else if (ex >= 40) { s += 10; } else why.push("little detail");
+  if (a.bugs) { if (a.bugs >= 15) s += 25; else if (a.bugs >= 10) s += 18; why.push(a.bugs + " bugs listed"); }
+  if (a.proof) { s += 15; why.push("proof attached"); } else why.push("no proof");
+  if (a.contact) s += 5;
+  if (a.hours >= 10) s += 5;
+  if (/(.)\1{7,}/.test(a.reason || "") || /^(.{1,12})\1{3,}$/i.test((a.reason || "").trim())) { s -= 30; why.push("looks like spam"); }
+  s = Math.max(0, Math.min(100, s));
+  return { score: s, verdict: s >= 60 ? "fhGood" : s >= 40 ? "fhMaybe" : "fhBad", why };
+}
+async function saveApplicationCopy(role, A, v, extra) { // keeps a readable copy so /check application can list it
+  try {
+    const keys = { tester: ["bugs"], admin: ["expAdmin"], builder: ["exp", "tools"] }[role] || [];
+    const ex = keys.map((k) => v(k)).join("\n");
+    const bugs = role === "tester" ? v("bugs").split("\n").filter((x) => x.trim().length > 2).length : 0;
+    const proof = FIELDS[role].some(([id, type]) => type === "file" && (extra.files[id] || v(id + "-link")));
+    await fbPut("apps/" + A.id + "_" + role, { id: A.id, name: A.name, role, reason: v("reason").slice(0, 1500), extra: ex.slice(0, 1500), bugs, proof, contact: !!v("contact"), hours: Number(v("hours")) || 0, ts: Date.now() });
+  } catch (e) { /* the Discord application was still sent */ }
+}
+function friendsHub() {
+  const card = h("div", { class: "card" }, h("h2", {}, t("friends")), h("p", { class: "intro" }, t("fhIntro")));
+  const A = state.acct, info = h("div", { class: "msg", hidden: true });
+  const inBox = h("div", { class: "field" }), frBox = h("div", { class: "field" }), roleBox = h("div", { class: "field" });
+  const out = h("pre", { class: "hint", style: "white-space:pre-wrap;word-break:break-word;text-align:left;margin:0" }, "");
+  const nameOf = (id) => { const m = roster().find((x) => x.id === Number(id)); return m ? m.name : null; };
+  const failMsg = (e) => show(info, "err", e && e.message === "off" ? t("fbOff") : t("fbFail") + " (" + (e && e.name === "AbortError" ? "timeout" : e && e.message) + ")");
+  let friends = {};
+  async function load() {
+    try {
+      fbPut("users/" + A.id, { name: A.name, ts: Date.now() }).catch(() => {});
+      const [rq, fr] = await Promise.all([fbGet("req/" + A.id), fbGet("friends/" + A.id)]);
+      friends = fr || {};
+      drawIn(rq || {}); drawFr(); drawRoles();
+    } catch (e) { failMsg(e); }
+  }
+  function person(id, name) {
+    const img = h("img", { alt: "", width: "40", height: "40", style: "border-radius:10px;background:#222" });
+    rbxHeadshot(Number(id)).then((s) => { if (s) img.src = s; });
+    return h("div", { class: "row" }, img, h("div", {}, h("b", {}, name), h("div", {}, "ID " + id), h("div", { class: "row" }, ...roleTags(Number(id)))));
+  }
+  function drawIn(rq) {
+    inBox.replaceChildren(h("span", { class: "lbl" }, t("fhIn")));
+    const list = fbTop(rq);
+    if (!list.length) inBox.append(h("p", { class: "hint" }, t("fhNoIn")));
+    for (const [from, d] of list) {
+      const row = h("div", { class: "app" }, person(from, d.name), h("div", { class: "row" },
+        h("button", { class: "btn sm", type: "button", onclick: async (ev) => { ev.target.disabled = true; try {
+          await fbPatch("", { ["friends/" + A.id + "/" + from]: { name: d.name, ts: Date.now() }, ["friends/" + from + "/" + A.id]: { name: A.name, ts: Date.now() }, ["req/" + A.id + "/" + from]: null });
+          show(info, "ok", t("fhNowFriends").replace("{n}", d.name)); load();
+        } catch (e) { ev.target.disabled = false; failMsg(e); } } }, t("fhAccept")),
+        h("button", { class: "btn ghost sm", type: "button", onclick: async (ev) => { ev.target.disabled = true; try { await fbDel("req/" + A.id + "/" + from); load(); } catch (e) { ev.target.disabled = false; failMsg(e); } } }, t("fhDecline"))));
+      inBox.append(row);
+    }
+  }
+  function drawFr() {
+    frBox.replaceChildren(h("span", { class: "lbl" }, t("fhFriends")));
+    const list = fbTop(friends);
+    if (!list.length) frBox.append(h("p", { class: "hint" }, t("fhNoFr")));
+    for (const [id, d] of list) frBox.append(h("div", { class: "app" }, person(id, d.name), h("div", { class: "row" },
+      h("button", { class: "btn ghost sm", type: "button", onclick: async () => { try { await fbPatch("", { ["friends/" + A.id + "/" + id]: null, ["friends/" + id + "/" + A.id]: null }); load(); } catch (e) { failMsg(e); } } }, t("fhRemove")))));
+  }
+  function drawRoles() {
+    roleBox.replaceChildren(h("span", { class: "lbl" }, t("fhRoles")));
+    const earned = roster().filter((m) => m.id !== A.id && friends[m.id]);
+    if (!earned.length) { roleBox.append(h("p", { class: "hint" }, t("fhNoRoles"))); return; }
+    const seen = new Set(), wrap = h("div", { class: "row" });
+    for (const m of earned) { if (seen.has(m.roleKey)) continue; seen.add(m.roleKey); wrap.append(friendRoleTag(m.roleKey, m.name)); }
+    roleBox.append(wrap, h("small", { class: "hint" }, earned.map((m) => m.name).join(", ")));
+    const known = store.get("ka-friend-roles") || [];
+    const fresh = earned.filter((m) => !known.includes(A.id + ":" + m.id + ":" + m.roleKey));
+    if (fresh.length) { store.set("ka-friend-roles", known.concat(fresh.map((m) => A.id + ":" + m.id + ":" + m.roleKey))); announceFriendRoles(fresh); }
+  }
+  const input = h("input", { id: "fr-q", type: "text", placeholder: t("frSearch"), autocomplete: "off", maxlength: "40" });
+  async function send() {
+    const q = input.value.trim().replace(/^@/, ""); if (!q) return;
+    show(info, "", "...");
+    try {
+      const isId = /^\d{1,12}$/.test(q);
+      const u = isId ? await rbxById(q) : await rbxLookup(q);
+      if (!u) return show(info, "err", t("frNotFound"));
+      const id = Number(u.id);
+      if (id === A.id) return show(info, "err", t("fhSelf"));
+      const reg = await fbGet("users/" + id);
+      if (!reg) return show(info, "err", t("fhNoUser"));
+      if (!isId && String(reg.name).toLowerCase() !== q.toLowerCase()) return show(info, "err", t("fhNoUser"));
+      if (friends[id]) return show(info, "err", t("fhAlready"));
+      if (await fbGet("req/" + id + "/" + A.id)) return show(info, "err", t("fhDup"));
+      await fbPut("req/" + id + "/" + A.id, { name: A.name, ts: Date.now() });
+      input.value = ""; show(info, "ok", t("fhSentOk").replace("{n}", reg.name));
+    } catch (e) { failMsg(e); }
+  }
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+  /* commands */
+  const cmd = h("input", { id: "fr-cmd", type: "text", placeholder: "/check my friends", autocomplete: "off", maxlength: "40" });
+  async function postHook(url, title, text) {
+    if (!url || url.indexOf("https://") !== 0) return;
+    try { await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "KickArena Commands", embeds: [{ title, description: String(text).slice(0, 3900), color: 4037631, timestamp: new Date().toISOString() }] }) }); } catch (e) { /* shown on the site anyway */ }
+  }
+  const tagName = (rk) => TAGS[rk][0].replace(/^[^A-Z]+/, "");
+  async function run() {
+    const c = cmd.value.trim().toLowerCase().replace(/\s+/g, " ");
+    if (!c) return;
+    out.textContent = "...";
+    try {
+      let title, text, hook = CFG.FRIEND_WEBHOOK;
+      if (c === "/check friend role") {
+        const all = (await fbGet("friends")) || {}, users = (await fbGet("users")) || {}, lines = [];
+        for (const m of roster()) {
+          const names = Object.keys(all).filter((uid) => all[uid] && all[uid][m.id] && Number(uid) !== m.id).map((uid) => (users[uid] && users[uid].name) || uid);
+          lines.push("Friend of " + tagName(m.roleKey) + " (" + m.name + "): " + (names.length ? names.length + " - " + names.join(", ") : "none"));
+        }
+        title = "Friend roles (everyone)"; text = lines.join("\n") || "-";
+      } else if (c === "/check my friends") {
+        const list = fbTop(friends);
+        title = "Friends of " + A.name; text = list.length ? list.map(([id, d]) => d.name + " (" + id + ")" + roster().filter((m) => m.id === Number(id)).map((m) => " [" + tagName(m.roleKey) + "]").join("")).join("\n") : "No friends yet.";
+      } else if (c === "/check application" || c === "/recommended pick") {
+        if (!canCodes()) { out.textContent = t("fhStaffOnly"); return; }
+        const apps = fbTop(await fbGet("apps")).map(([, a]) => a).sort((a, b) => b.ts - a.ts);
+        hook = CFG.WEBHOOK_URL;
+        if (!apps.length) { out.textContent = t("fhNoApps"); return; }
+        if (c === "/check application") { title = "Applications (" + apps.length + ")"; text = apps.map((a) => a.name + " (" + a.id + ") - " + a.role + " - " + new Date(a.ts).toLocaleDateString()).join("\n"); }
+        else {
+          const rated = apps.map((a) => ({ a, r: rateApplication(a) })).sort((x, y) => y.r.score - x.r.score);
+          title = "Recommended pick"; text = rated.map(({ a, r }) => a.name + " - " + a.role + " - " + r.score + "/100 " + TX.en[r.verdict] + " (" + r.why.join(", ") + ")").join("\n") + "\n\n" + TX.en.fhNote;
+        }
+      } else { out.textContent = t("fhUnknown"); return; }
+      out.textContent = text;
+      postHook(hook, title, text);
+    } catch (e) { out.textContent = e && e.message === "off" ? t("fbOff") : t("fbFail") + " (" + (e && e.name === "AbortError" ? "timeout" : e && e.message) + ")"; }
+  }
+  cmd.addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+  card.append(h("div", { class: "field" }, h("label", { for: "fr-q" }, t("fhAdd")), input, h("small", { class: "hint" }, t("fhHint")), h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: send }, t("fhSend")))), info, inBox, frBox, roleBox,
+    h("div", { class: "field" }, h("label", { for: "fr-cmd" }, t("fhCmd")), cmd, h("small", { class: "hint" }, t("fhCmdHint")), h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: run }, t("fhRun"))), out));
+  load();
+  const iv = setInterval(() => { if (!document.body.contains(card)) clearInterval(iv); else load(); }, 15000);
+  return card;
+}
+
+/* ---------- Profile, backup code, email, authenticator ---------- */
+Object.assign(TX.en, {
+  profile: "Profile", more: "More", less: "Less", loginBackup: "Login with backup code", loginEmail: "Login with email",
+  pfTitle: "Your profile", pfPhoto: "Profile picture", pfChoose: "Choose a photo", pfReset: "Use Roblox picture", pfNick: "Display name", pfSaveNick: "Save name", pfSavedOk: "Saved.",
+  pfRename: "Your Roblox username changed to @{n}. Use the new name when you add friends.", pfNameHint: "Others find you by your current Roblox username (@{n}). If you change it on Roblox, this page updates by itself and friends must use the new name.",
+  secTitle: "Account security", bkTitle: "Backup code", bkIntro: "A backup code logs you in if you lose access to your Roblox profile. It works for 30 days. Keep it private.", bkMake: "Create backup code", bkUntil: "Valid until", bkEnter: "Backup code", bkLogin: "Log in", bkBad: "That backup code is not valid.", bkOld: "That backup code has expired. Create a new one.",
+  emTitle: "Email", emIntro: "Link your email. We send a 6 digit code to your inbox, enter it here to verify.", emPh: "you@gmail.com", emSend: "Send code", emSent: "Confirmation email sent. Open it in your inbox and tap the link.", emDone: "Email verified:", emOff: "Email sending is not set up yet. The owner can switch it on in a few minutes (see Setup below).", emBad: "Enter a valid email address.", emFail: "The email could not be sent. Try again in a moment.", emNone: "No verified email is linked to that address on this device.", pfRefresh: "Refresh now", pfChecking: "Checking your profile...", resetVerify: "Reset verification", rvConfirm: "Confirm reset", rvCancel: "Cancel", outAsk: "Log out of this account?", outConfirm: "Confirm log out", changeAcct: "Change account", otpSent: "We sent a 6 digit code to {e}. It works for 15 minutes.", otpEnter: "Enter the code", otpVerify: "Verify code", otpResend: "Resend code", otpWait: "Resend in {s}s", otpBad: "That code is not right.", otpExpired: "That code expired. Press Resend.", otpMany: "Too many tries. Press Resend for a new code.", emMissing: "Still missing:", emLoginBtn: "Send code", emLoginSent: "Login link sent. Open it from your inbox on any device.", emVerified: "Email verified. You are all set.", emLinkBad: "That link is not valid or has expired.",
+  totpTitle: "Authenticator app", totpIntro: "Add a second step with an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis...). Codes never time out for you: the page accepts the previous, current and next codes.", totpStart: "Set up authenticator", totpSecret: "Secret key", totpOpen: "Open in authenticator app", totpConfirm: "Enter the 6 digit code", totpOn: "Authenticator is ON", totpEnable: "Turn on", totpDisable: "Turn off", totpBad: "That code is not right. Try the newest one.", totpAsk: "Two-step check", totpAskIntro: "Enter the 6 digit code from your authenticator app.", totpCancel: "Cancel",
+  setupTitle: "Email setup (owner)", setupBody: "1) Make a free account at emailjs.com and connect your Gmail. 2) Create a template with the variables {{to_email}}, {{name}} and {{link}}. 3) Paste Service ID, Template ID and Public Key into CFG.EMAILJS at the top of this page's code.",
+});
+Object.assign(TX.id, {
+  profile: "Profil", more: "Lainnya", less: "Tutup", loginBackup: "Masuk dengan kode cadangan", loginEmail: "Masuk dengan email",
+  pfTitle: "Profilmu", pfPhoto: "Foto profil", pfChoose: "Pilih foto", pfReset: "Pakai foto Roblox", pfNick: "Nama tampilan", pfSaveNick: "Simpan nama", pfSavedOk: "Tersimpan.",
+  pfRename: "Username Robloxmu berubah jadi @{n}. Pakai nama baru saat add friend.", pfNameHint: "Orang lain mencarimu lewat username Roblox saat ini (@{n}). Kalau kamu menggantinya di Roblox, halaman ini ikut berubah sendiri dan teman harus memakai nama baru.",
+  secTitle: "Keamanan akun", bkTitle: "Kode cadangan", bkIntro: "Kode cadangan membuatmu bisa masuk kalau kehilangan akses ke profil Roblox. Berlaku 30 hari. Jaga kerahasiaannya.", bkMake: "Buat kode cadangan", bkUntil: "Berlaku sampai", bkEnter: "Kode cadangan", bkLogin: "Masuk", bkBad: "Kode cadangan tidak valid.", bkOld: "Kode cadangan sudah kedaluwarsa. Buat yang baru.",
+  emTitle: "Email", emIntro: "Hubungkan emailmu. Kami kirim kode 6 digit ke inbox, masukkan di sini untuk verifikasi.", emPh: "kamu@gmail.com", emSend: "Kirim kode", emSent: "Email konfirmasi terkirim. Buka di inbox dan tekan link-nya.", emDone: "Email terverifikasi:", emOff: "Pengiriman email belum diatur. Owner bisa menyalakannya dalam beberapa menit (lihat Setup di bawah).", emBad: "Masukkan alamat email yang benar.", emFail: "Email gagal dikirim. Coba lagi sebentar.", emNone: "Tidak ada email terverifikasi dengan alamat itu di perangkat ini.", pfRefresh: "Segarkan sekarang", pfChecking: "Memeriksa profilmu...", resetVerify: "Reset verifikasi", rvConfirm: "Konfirmasi reset", rvCancel: "Batal", outAsk: "Keluar dari akun ini?", outConfirm: "Konfirmasi keluar", changeAcct: "Ganti akun", otpSent: "Kami mengirim kode 6 digit ke {e}. Berlaku 15 menit.", otpEnter: "Masukkan kode", otpVerify: "Verifikasi kode", otpResend: "Kirim ulang kode", otpWait: "Kirim ulang dalam {s} dtk", otpBad: "Kode salah.", otpExpired: "Kode kedaluwarsa. Tekan Kirim ulang.", otpMany: "Terlalu banyak percobaan. Tekan Kirim ulang untuk kode baru.", emMissing: "Masih kurang:", emLoginBtn: "Kirim kode", emLoginSent: "Link masuk terkirim. Buka dari inbox di perangkat mana pun.", emVerified: "Email terverifikasi. Selesai.", emLinkBad: "Link tidak valid atau sudah kedaluwarsa.",
+  totpTitle: "Aplikasi autentikasi", totpIntro: "Tambah langkah kedua dengan aplikasi autentikasi (Google Authenticator, Microsoft Authenticator, Aegis...). Kode tidak akan kedaluwarsa untukmu: halaman menerima kode sebelumnya, sekarang, dan berikutnya.", totpStart: "Atur autentikator", totpSecret: "Kunci rahasia", totpOpen: "Buka di aplikasi autentikasi", totpConfirm: "Masukkan 6 digit kode", totpOn: "Autentikator AKTIF", totpEnable: "Aktifkan", totpDisable: "Matikan", totpBad: "Kode salah. Coba kode terbaru.", totpAsk: "Pengecekan dua langkah", totpAskIntro: "Masukkan 6 digit kode dari aplikasi autentikasimu.", totpCancel: "Batal",
+  setupTitle: "Setup email (owner)", setupBody: "1) Buat akun gratis di emailjs.com dan hubungkan Gmail. 2) Buat template dengan variabel {{to_email}}, {{name}}, dan {{link}}. 3) Tempel Service ID, Template ID, dan Public Key ke CFG.EMAILJS di bagian atas kode halaman ini.",
+});
+
+const te = new TextEncoder();
+async function hmac(alg, keyBytes, data) {
+  const k = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: alg }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, data));
+}
+const toHex = (u) => Array.from(u, (b) => b.toString(16).padStart(2, "0")).join("");
+const sign = async (msg) => toHex(await hmac("SHA-256", te.encode(CFG.SITE_SECRET), te.encode(msg)));
+const tokB64 = (str) => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const tokUnb64 = (str) => decodeURIComponent(escape(atob(str.replace(/-/g, "+").replace(/_/g, "/"))));
+const profKey = (id) => "ka-prof-" + id;
+const profile = () => (state.acct && store.get(profKey(state.acct.id))) || {};
+async function finishAcct(acct) { // sets the headshot if needed
+  if (!acct.img) { try { acct.img = await rbxHeadshot(acct.id); } catch (e) { acct.img = ""; } }
+  return acct;
+}
+/* --- authenticator (TOTP, RFC 6238) --- */
+const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function b32enc(bytes) { let bits = "", out = ""; for (const b of bytes) bits += b.toString(2).padStart(8, "0"); for (let i = 0; i < bits.length; i += 5) out += B32[parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2)]; return out; }
+function b32dec(str) { let bits = ""; for (const c of str.replace(/[\s=]/g, "").toUpperCase()) bits += B32.indexOf(c).toString(2).padStart(5, "0"); const out = []; for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2)); return new Uint8Array(out); }
+async function totpAt(secret, counter) {
+  const msg = new Uint8Array(8); new DataView(msg.buffer).setUint32(4, counter);
+  const h = await hmac("SHA-1", b32dec(secret), msg);
+  const o = h[19] & 15;
+  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1000000).padStart(6, "0");
+}
+async function totpOk(secret, code) { // accepts 2 codes before and 2 after, so clock drift or a slow typist never fails
+  const now = Math.floor(Date.now() / 30000);
+  for (let d = -2; d <= 2; d++) if ((await totpAt(secret, now + d)) === String(code).trim()) return true;
+  return false;
+}
+function completeLogin(acct) {
+  state.acct = acct; store.set("ka-acct", acct); store.del("ka-pending"); state.pending = null; start();
+}
+async function finishLogin(acct) {
+  await finishAcct(acct);
+  const tt = store.get("ka-totp-" + acct.id);
+  if (!(tt && tt.on && tt.secret)) return completeLogin(acct);
+  const msg = h("div", { class: "msg", hidden: true });
+  const input = h("input", { id: "tp-code", type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", placeholder: "000000" });
+  const go = async () => {
+    if (await totpOk(tt.secret, input.value)) completeLogin(acct); else show(msg, "err", t("totpBad"));
+  };
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  input.addEventListener("input", () => { if (/^\d{6}$/.test(input.value)) go(); });
+  document.getElementById("view").replaceChildren(h("div", { class: "card" }, h("h2", {}, t("totpAsk")), h("p", { class: "intro" }, t("totpAskIntro")),
+    h("div", { class: "field" }, h("label", { for: "tp-code" }, t("totpConfirm")), input), h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: go }, t("bkLogin")), h("button", { class: "btn ghost", type: "button", onclick: () => { start(); } }, t("totpCancel"))), msg));
+  input.focus();
+}
+/* --- signed links and codes --- */
+async function nameFor(id) { try { const u = await rbxById(id); return u ? u.name : "User " + id; } catch (e) { return "User " + id; } }
+async function makeBackup(id) {
+  const exp = Math.floor(Date.now() / 1000) + 30 * 86400;
+  const payload = id.toString(36) + "-" + exp.toString(36);
+  const sig = (await sign("bk:" + payload)).slice(0, 12);
+  return { code: ("KAB-" + payload + "-" + sig).toUpperCase(), exp };
+}
+async function backupLogin(raw) {
+  const m = String(raw).trim().toLowerCase().match(/^kab-([0-9a-z]+)-([0-9a-z]+)-([0-9a-f]{12})$/);
+  if (!m) return { err: t("bkBad") };
+  const id = parseInt(m[1], 36), exp = parseInt(m[2], 36);
+  if (!Number.isSafeInteger(id) || id < 1) return { err: t("bkBad") };
+  if ((await sign("bk:" + m[1] + "-" + m[2])).slice(0, 12) !== m[3]) return { err: t("bkBad") };
+  if (exp * 1000 < Date.now()) return { err: t("bkOld") };
+  return { acct: { id, name: await nameFor(id), display: "" } };
+}
+async function makeToken(kind, id, email) {
+  const body = tokB64(JSON.stringify({ k: kind, i: id, e: email, x: Math.floor(Date.now() / 1000) + (kind === "ev" ? 86400 : 1800) }));
+  return body + "." + (await sign("tk:" + body)).slice(0, 20);
+}
+async function readToken(tok) {
+  const [body, sig] = String(tok).split(".");
+  if (!body || !sig || (await sign("tk:" + body)).slice(0, 20) !== sig) return null;
+  try { const d = JSON.parse(tokUnb64(body)); return d.x * 1000 > Date.now() ? d : null; } catch (e) { return null; }
+}
+const emailReady = () => !!(CFG.EMAILJS.service && CFG.EMAILJS.template && CFG.EMAILJS.key);
+const emailMissing = () => [!CFG.EMAILJS.service && "Service ID", !CFG.EMAILJS.template && "Template ID", !CFG.EMAILJS.key && "Public Key"].filter(Boolean).join(", ");
+const pageUrl = () => location.origin + location.pathname;
+async function handleToken() { // opened from an email link
+  const q = new URLSearchParams(location.search);
+  const tok = q.get("t");
+  if (!tok) return;
+  history.replaceState(null, "", location.pathname);
+  const d = await readToken(tok);
+  const view = document.getElementById("view");
+  if (!d) { view.prepend(h("div", { class: "msg err" }, t("emLinkBad"))); return; }
+  if (d.k === "ev") {
+    store.set("ka-email-" + d.i, { email: d.e, verified: true, name: (state.acct && state.acct.id === d.i && state.acct.name) || "" });
+    view.prepend(h("div", { class: "msg ok" }, t("emVerified")));
+    if (state.acct && state.acct.id === d.i) drawView();
+  } else if (d.k === "lg") {
+    finishLogin({ id: d.i, name: await nameFor(d.i), display: "" });
+  }
+}
+function profileCard() {
+  const A = state.acct;
+  const card = h("div", { class: "card" }, h("h2", {}, t("pfTitle")));
+  const info = h("div", { class: "msg", hidden: true });
+  const P = profile();
+  const img = h("img", { class: "pfp", alt: "", src: P.photo || A.img || "" });
+  const file = h("input", { type: "file", accept: "image/*", hidden: true });
+  file.addEventListener("change", async () => {
+    const f = file.files[0]; if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f);
+      const c = document.createElement("canvas"); c.width = c.height = 160;
+      const side = Math.min(bmp.width, bmp.height);
+      c.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 160, 160);
+      const next = Object.assign(profile(), { photo: c.toDataURL("image/jpeg", 0.85) });
+      store.set(profKey(A.id), next); img.src = next.photo; drawAcct(); show(info, "ok", t("pfSavedOk"));
+    } catch (e) { show(info, "err", "That image could not be read."); }
+  });
+  const nick = h("input", { id: "pf-nick", type: "text", maxlength: "24", value: P.nick || "", placeholder: A.name });
+  card.append(h("div", { class: "row" }, img, h("div", { class: "field" }, h("span", { class: "lbl" }, t("pfPhoto")), h("div", { class: "row" },
+    h("button", { class: "btn", type: "button", onclick: () => file.click() }, t("pfChoose")),
+    h("button", { class: "btn ghost", type: "button", onclick: () => { const n = profile(); delete n.photo; store.set(profKey(A.id), n); img.src = A.img || ""; drawAcct(); } }, t("pfReset"))))), file,
+    h("div", { class: "field" }, h("label", { for: "pf-nick" }, t("pfNick")), nick, h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => { store.set(profKey(A.id), Object.assign(profile(), { nick: nick.value.trim().slice(0, 24) })); drawAcct(); show(info, "ok", t("pfSavedOk")); } }, t("pfSaveNick")))),
+    h("p", { class: "hint" }, t("pfNameHint").replace("{n}", A.name)), info);
+
+  const sec = h("div", { class: "sec" }, h("h3", {}, t("secTitle")));
+  /* backup code */
+  const bkOut = h("div", { class: "field" });
+  sec.append(h("div", { class: "field" }, h("b", {}, t("bkTitle")), h("p", { class: "hint" }, t("bkIntro")),
+    h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: async () => {
+      const b = await makeBackup(A.id);
+      const copy = h("button", { class: "btn ghost sm", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(b.code); copy.textContent = t("copied"); } catch (e) {} } }, t("copy"));
+      bkOut.replaceChildren(h("div", { class: "codebox" }, b.code), h("div", { class: "row" }, copy, h("small", { class: "hint" }, t("bkUntil") + " " + new Date(b.exp * 1000).toLocaleDateString())));
+    } }, t("bkMake"))), bkOut));
+  /* email */
+  const em = store.get("ka-email-" + A.id);
+  const emMsg = h("div", { class: "msg", hidden: true });
+  const emOtp = h("div", { class: "field" });
+  const emBox = h("div", { class: "field" }, h("b", {}, t("emTitle")));
+  if (em && em.verified) {
+    const ask = h("div", { class: "field" });
+    emBox.append(h("div", { class: "msg ok" }, t("emDone") + " " + em.email), ask, h("div", { class: "row" }, h("button", { class: "btn ghost", type: "button", onclick: () => {
+      ask.replaceChildren(h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: () => { store.del("ka-email-" + A.id); drawView(); } }, t("rvConfirm")), h("button", { class: "btn ghost", type: "button", onclick: () => ask.replaceChildren() }, t("rvCancel"))));
+    } }, t("resetVerify"))));
+  } else {
+    const emInput = h("input", { id: "pf-email", type: "email", placeholder: t("emPh"), autocomplete: "email", value: em ? em.email : "" });
+    emBox.append(h("p", { class: "hint" }, t("emIntro")), emInput, h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: async () => {
+      const v = emInput.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return show(emMsg, "err", t("emBad"));
+      if (!emailReady()) return show(emMsg, "err", t("emOff") + " (" + t("emMissing") + " " + emailMissing() + ")");
+      hide(emMsg);
+      emOtp.replaceChildren(otpBox(v, A.name, () => { store.set("ka-email-" + A.id, { email: v, verified: true, name: A.name }); drawView(); }));
+    } }, t("emSend"))), emMsg, emOtp);
+  }
+  sec.append(emBox);
+  /* authenticator */
+  const tt = store.get("ka-totp-" + A.id);
+  const tpBox = h("div", { class: "field" });
+  const drawTotp = () => {
+    const cur = store.get("ka-totp-" + A.id);
+    const m = h("div", { class: "msg", hidden: true });
+    if (cur && cur.on) {
+      const ask = h("div", { class: "field" });
+      tpBox.replaceChildren(h("div", { class: "msg ok" }, t("totpOn")), ask, h("div", { class: "row" }, h("button", { class: "btn ghost", type: "button", onclick: () => {
+        const code = h("input", { type: "text", inputmode: "numeric", maxlength: "6", placeholder: "000000", autocomplete: "one-time-code" });
+        const go = async () => { if (await totpOk(cur.secret, code.value)) { store.del("ka-totp-" + A.id); drawTotp(); } else show(m, "err", t("totpBad")); };
+        code.addEventListener("input", () => { if (/^\d{6}$/.test(code.value)) go(); });
+        ask.replaceChildren(h("label", {}, t("totpConfirm")), code, h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: go }, t("rvConfirm")), h("button", { class: "btn ghost", type: "button", onclick: () => ask.replaceChildren() }, t("rvCancel"))), m);
+      } }, t("resetVerify"))));
+      return;
+    }
+    tpBox.replaceChildren(h("button", { class: "btn", type: "button", onclick: () => {
+      const secret = b32enc(crypto.getRandomValues(new Uint8Array(20)));
+      const uri = "otpauth://totp/" + encodeURIComponent("KickArena:" + A.name) + "?secret=" + secret + "&issuer=KickArena&digits=6&period=30";
+      const code = h("input", { type: "text", inputmode: "numeric", maxlength: "6", placeholder: "000000", autocomplete: "one-time-code" });
+      const confirm = async () => { if (await totpOk(secret, code.value)) { store.set("ka-totp-" + A.id, { secret, on: true }); drawTotp(); } else show(m, "err", t("totpBad")); };
+      code.addEventListener("input", () => { if (/^\d{6}$/.test(code.value)) confirm(); });
+      tpBox.replaceChildren(h("span", { class: "lbl" }, t("totpSecret")), h("div", { class: "codebox" }, secret.match(/.{1,4}/g).join(" ")),
+        h("a", { class: "btn ghost", href: uri }, t("totpOpen")), h("label", {}, t("totpConfirm")), code, h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: confirm }, t("totpEnable"))), m);
+    } }, t("totpStart")));
+  };
+  drawTotp();
+  sec.append(h("div", { class: "field" }, h("b", {}, t("totpTitle")), store.get("ka-totp-" + A.id) ? "" : h("p", { class: "hint" }, t("totpIntro")), tpBox));
+  card.append(sec);
+  return card;
+}
+/* --- email one-time code (OTP) --- */
+async function sendMail(to, name, otp) {
+  const r = await fetch("https://api.emailjs.com/api/v1.0/email/send", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ service_id: CFG.EMAILJS.service, template_id: CFG.EMAILJS.template, user_id: CFG.EMAILJS.key,
+      template_params: { to_email: to, email: to, name, passcode: otp, otp, time: "15 minutes", link: "" } }) });
+  if (!r.ok) throw new Error("mail " + r.status);
+}
+const OTP_COOLDOWN = 60000;
+async function startOtp(email, name) { // makes and sends a new code
+  const last = store.get("ka-otp");
+  if (last && last.email === email && Date.now() - last.sent < OTP_COOLDOWN) return false;
+  const a = new Uint32Array(1); crypto.getRandomValues(a);
+  const code = String(a[0] % 1000000).padStart(6, "0");
+  const exp = Date.now() + 15 * 60000;
+  await sendMail(email, name, code);
+  store.set("ka-otp", { email, exp, sent: Date.now(), tries: 0, h: await sign("otp:" + email + ":" + code + ":" + exp) });
+  return true;
+}
+async function checkOtp(email, code) { // "ok", "bad", "expired" or "many"
+  const o = store.get("ka-otp");
+  if (!o || o.email !== email) return "expired";
+  if (Date.now() > o.exp) return "expired";
+  if (o.tries >= 5) return "many";
+  if ((await sign("otp:" + email + ":" + String(code).trim() + ":" + o.exp)) === o.h) { store.del("ka-otp"); return "ok"; }
+  o.tries++; store.set("ka-otp", o); return o.tries >= 5 ? "many" : "bad";
+}
+/* One box: sends the code, asks for it and lets the person resend after one minute. */
+function otpBox(email, name, onOk) {
+  const msg = h("div", { class: "msg", hidden: true });
+  const input = h("input", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", placeholder: "000000" });
+  const resend = h("button", { class: "btn ghost", type: "button", disabled: true }, t("otpResend"));
+  const verify = h("button", { class: "btn", type: "button" }, t("otpVerify"));
+  const box = h("div", { class: "field" }, h("label", {}, t("otpEnter")), input, h("div", { class: "row" }, verify, resend), msg);
+  let timer = null;
+  const tick = () => {
+    const o = store.get("ka-otp");
+    const left = o && o.email === email ? Math.ceil((OTP_COOLDOWN - (Date.now() - o.sent)) / 1000) : 0;
+    if (left > 0) { resend.disabled = true; resend.textContent = t("otpWait").replace("{s}", left); }
+    else { resend.disabled = false; resend.textContent = t("otpResend"); clearInterval(timer); timer = null; }
+  };
+  const send = async () => {
+    try {
+      await startOtp(email, name);
+      show(msg, "ok", t("otpSent").replace("{e}", email));
+    } catch (e) { show(msg, "err", t("emFail")); }
+    if (!timer) timer = setInterval(() => { if (!box.isConnected) { clearInterval(timer); timer = null; return; } tick(); }, 500);
+    tick();
+  };
+  const go = async () => {
+    const r = await checkOtp(email, input.value);
+    if (r === "ok") { clearInterval(timer); onOk(); }
+    else show(msg, "err", r === "bad" ? t("otpBad") : r === "many" ? t("otpMany") : t("otpExpired"));
+  };
+  verify.addEventListener("click", go);
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  input.addEventListener("input", () => { if (/^\d{6}$/.test(input.value)) go(); });
+  resend.addEventListener("click", send);
+  send();
+  return box;
+}
+/* login "More": backup code and email */
+function moreLogin(msg) {
+  const wrap = h("div", { class: "field", hidden: true });
+  const otpHolder = h("div", { class: "field" });
+  const code = h("input", { id: "lg-bk", type: "text", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", placeholder: "KAB-..." });
+  const email = h("input", { id: "lg-em", type: "email", autocomplete: "email", placeholder: t("emPh") });
+  wrap.append(h("label", { for: "lg-bk" }, t("loginBackup")), code,
+    h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: async () => {
+      show(msg, "", "..."); const r = await backupLogin(code.value);
+      if (r.err) return show(msg, "err", r.err);
+      hide(msg); finishLogin(r.acct);
+    } }, t("bkLogin"))),
+    h("label", { for: "lg-em" }, t("loginEmail")), email,
+    h("div", { class: "row" }, h("button", { class: "btn", type: "button", onclick: async () => {
+      const v = email.value.trim().toLowerCase();
+      let hit = null;
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("ka-email-")) { const d = store.get(k); if (d && d.verified && String(d.email).toLowerCase() === v) hit = { id: Number(k.slice(9)), d }; } }
+      if (!hit) return show(msg, "err", t("emNone"));
+      if (!emailReady()) return show(msg, "err", t("emOff") + " (" + t("emMissing") + " " + emailMissing() + ")");
+      hide(msg);
+      otpHolder.replaceChildren(otpBox(v, hit.d.name || "player", async () => { finishLogin({ id: hit.id, name: hit.d.name || (await nameFor(hit.id)), display: "" }); }));
+    } }, t("emLoginBtn"))), otpHolder);
+  const toggle = h("button", { class: "btn ghost sm", type: "button", "aria-expanded": "false", onclick: () => { wrap.hidden = !wrap.hidden; toggle.setAttribute("aria-expanded", String(!wrap.hidden)); toggle.textContent = wrap.hidden ? t("more") : t("less"); } }, t("more"));
+  return [h("div", { class: "row" }, toggle), wrap];
+}
+
+function drawTitles() {
+  const items = [["dev", "DEVELOPER", "roleDev"], ["adm", "\uD83D\uDEE1 STAFF", "roleAdm"], ["tst", "⚙ TESTER", "roleTst"], ["bld", "🔨 BUILDER", "roleBld"]];
+  document.getElementById("titles").replaceChildren(...items.map(([c, txt, k]) => h("div", { class: "title-tile" }, h("span", { class: "tag " + c }, txt), h("small", { k }))));
+}
+function drawTabs() {
+  const nav = document.getElementById("tabs");
+  if (!state.acct) { nav.replaceChildren(); return; }
+  nav.replaceChildren(...["tester", "admin", "builder", "status", "team", "friends", "profile"].concat(canCodes() ? ["codes"] : []).concat(state.acct.id === OWNER_ID ? ["review"] : []).map((id) => h("button", { type: "button", role: "tab", "aria-selected": String(state.tab === id), onclick: () => { state.tab = id; drawTabs(); drawView(); } }, t(id))));
+}
+function applyLangInside(root) {
+  root.querySelectorAll("[data-k]").forEach((n) => { n.textContent = t(n.dataset.k); });
+  root.querySelectorAll("[data-ph]").forEach((n) => { n.placeholder = t(n.dataset.ph); });
+  root.querySelectorAll("[data-list]").forEach((n) => { n.replaceChildren(...t(n.dataset.list).map((x) => h("li", {}, x))); });
+}
+function drawAcct() {
+  const box = document.getElementById("acct");
+  if (!state.acct) { box.replaceChildren(); return; }
+  const A = state.acct;
+  const leave = (fresh) => { store.del("ka-acct"); if (fresh) store.del("ka-pending"); state.acct = null; state.askOut = false; for (const k in FORM_CACHE) delete FORM_CACHE[k]; start(); };
+  const P = store.get(profKey(A.id)) || {};
+  const pic = P.photo || A.img;
+  const who = h("div", { class: "chip" }, pic ? h("img", { src: pic, alt: "" }) : "", h("div", {}, h("b", {}, P.nick || A.name), h("small", {}, (P.nick ? " @" + A.name : "") + " ID " + A.id), ...roleTags(A.id)),
+    state.askOut ? "" : h("button", { class: "btn ghost sm", type: "button", onclick: () => { state.askOut = true; drawAcct(); } }, t("logout")));
+  if (!state.askOut) { box.replaceChildren(who); return; }
+  box.replaceChildren(who, h("div", { class: "app" }, h("b", {}, t("outAsk")), h("div", { class: "row" },
+    h("button", { class: "btn sm", type: "button", onclick: () => leave(false) }, t("outConfirm")),
+    h("button", { class: "btn ghost sm", type: "button", onclick: () => leave(true) }, t("changeAcct")),
+    h("button", { class: "btn ghost sm", type: "button", onclick: () => { state.askOut = false; drawAcct(); } }, t("rvCancel")))));
+}
+function drawView() {
+  const view = document.getElementById("view");
+  if (!state.acct) view.replaceChildren(loginCard());
+  else if (state.tab === "status") view.replaceChildren(statusCard());
+  else if (state.tab === "team") view.replaceChildren(teamCard());
+  else if (state.tab === "friends") view.replaceChildren(friendsHub());
+  else if (state.tab === "profile") view.replaceChildren(profileCard());
+  else if (state.tab === "codes") view.replaceChildren(codesCard());
+  else if (state.tab === "review" && state.acct.id === OWNER_ID) view.replaceChildren(reviewCard());
+  else { delete FORM_CACHE[state.tab]; FORM_CACHE[state.tab] = buildForm(state.tab); view.replaceChildren(FORM_CACHE[state.tab]); }
+  applyLangInside(view);
+}
+async function syncRobloxName() { // detects a username change on Roblox and updates this page by itself
+  if (!state.acct) return;
+  try {
+    const u = await rbxById(state.acct.id);
+    if (u && u.name && u.name !== state.acct.name) {
+      state.acct.name = u.name; state.acct.display = u.displayName || ""; store.set("ka-acct", state.acct); drawAcct(); drawTabs();
+      document.getElementById("view").prepend(h("div", { class: "msg ok" }, t("pfRename").replace("{n}", u.name)));
+    }
+  } catch (e) { /* offline: try again next visit */ }
+}
+function start() { if (incoming && state.acct && state.acct.id === OWNER_ID) state.tab = "review"; loadDecisions().then(() => { if (state.acct) { drawTabs(); drawView(); } }); drawTitles(); drawAcct(); drawTabs(); drawView(); applyLangInside(document.body); syncRobloxName(); }
+
+document.getElementById("lang").value = lang;
+document.getElementById("lang").addEventListener("change", (e) => {
+  lang = e.target.value;
+  try { localStorage.setItem("ka-lang", lang); } catch (x) {}
+  document.documentElement.lang = lang;
+  applyLangInside(document.body); drawTabs(); drawAcct();
+});
+document.documentElement.lang = lang;
+start();
+handleToken();
+
+</script>
+</body>
+</html>
