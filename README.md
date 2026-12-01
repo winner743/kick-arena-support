@@ -1,2 +1,3 @@
-# kick-arena-support
-Website deployed via GitHub Pages
+# Kick Arena support
+
+Hosted on GitHub Pages.
