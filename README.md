@@ -1,3 +1,3 @@
-# kick arena support
+# Kick arena support
 
 Hosted on GitHub Pages.
