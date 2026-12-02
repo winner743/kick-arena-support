@@ -319,7 +319,13 @@ async function loadDecisions() {
 function statusFor(role) {
   if (!state.acct) return null;
   const d = state.decisions[state.acct.id + "_" + role];
-  if (d && (d.status === "accepted" || d.status === "declined")) return { status: d.status, reason: d.reason || "" };
+  if (d && (d.status === "accepted" || d.status === "declined")) {
+    const k = "ka-seen-" + state.acct.id + "-" + role + "-" + d.status; // a decision disappears from this list 1 hour after you first see it
+    let seen = store.get(k);
+    if (!seen) { seen = Date.now(); store.set(k, seen); }
+    if (Date.now() - seen > 3600000) return null;
+    return { status: d.status, reason: d.reason || "" };
+  }
   if (store.get("ka-last-" + role)) return { status: "pending", reason: "" };
   return null;
 }
@@ -708,12 +714,14 @@ function buildForm(role) {
   const btn = h("button", { class: "btn", type: "submit" }, h("span", { k: "submit" }));
   const status = h("div", { class: "msg", hidden: true, role: "status" });
   form.append(h("div", { class: "row" }, btn), status);
+  fbGet("config/open/" + role).then((v) => { if (v === false) { show(status, "err", t("clClosed")); btn.disabled = true; } }).catch(() => {});
 
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     hide(status);
     if (!state.acct) return show(status, "err", t("needLogin"));
     if (CFG.WEBHOOK_URL.indexOf("https://") !== 0) return show(status, "err", t("noHook"));
+    try { if ((await fbGet("config/open/" + role)) === false) { btn.disabled = true; return show(status, "err", t("clClosed")); } } catch (e) { /* database unreachable: do not block */ }
     const last = store.get("ka-last-" + role);
     if (last && Date.now() - last < COOLDOWN_MS) return show(status, "err", t("wait"));
     const v = (id) => (form.elements[id] ? form.elements[id].value.trim() : "");
@@ -1211,6 +1219,98 @@ function friendsHub() {
   return card;
 }
 
+/* ---------- Staff desk (open / close applications) and Players ---------- */
+Object.assign(TX.en, {
+  staffdesk: "Staff", players: "Players",
+  sdIntro: "Open or close applications. When a role is closed, nobody can send that application.", sdOpen: "Open", sdClose: "Close", sdIsOpen: "Open", sdIsClosed: "Closed", sdRestricted: "Only the Developer and Staff can open this page.",
+  clClosed: "Applications for this role are closed right now. Please check back later.",
+  plIntro: "Everyone who joined the official KickArena website.", plJoined: "joined", plOnline: "online now", plNone: "No players yet.", plOn: "Online", plSeen: "Last seen", plAdd: "Add friend", plSent: "Sent", plMe: "You",
+});
+Object.assign(TX.id, {
+  staffdesk: "Staff", players: "Pemain",
+  sdIntro: "Buka atau tutup pendaftaran. Kalau role ditutup, tidak ada yang bisa mengirim pendaftaran itu.", sdOpen: "Buka", sdClose: "Tutup", sdIsOpen: "Buka", sdIsClosed: "Tutup", sdRestricted: "Halaman ini hanya untuk Developer dan Staff.",
+  clClosed: "Pendaftaran untuk role ini sedang ditutup. Coba lagi nanti.",
+  plIntro: "Semua orang yang bergabung di website resmi KickArena.", plJoined: "bergabung", plOnline: "online sekarang", plNone: "Belum ada pemain.", plOn: "Online", plSeen: "Terakhir terlihat", plAdd: "Tambah teman", plSent: "Terkirim", plMe: "Kamu",
+});
+async function hookPost(url, title, text) {
+  if (!url || url.indexOf("https://") !== 0) return;
+  try { await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "KickArena Support", embeds: [{ title, description: String(text).slice(0, 3900), color: 4037631, timestamp: new Date().toISOString() }] }) }); } catch (e) { /* the page still works */ }
+}
+function staffDeskCard() {
+  const card = h("div", { class: "card" }, h("h2", {}, t("staffdesk")), h("p", { class: "intro" }, t("sdIntro")));
+  if (!canCodes()) { card.append(h("p", { class: "intro" }, t("sdRestricted"))); return card; }
+  const info = h("div", { class: "msg", hidden: true });
+  const list = h("div", { class: "field" });
+  let cfg = {};
+  const failMsg = (e) => show(info, "err", e && e.message === "off" ? t("fbOff") : t("fbFail") + " (" + (e && e.name === "AbortError" ? "timeout" : e && e.message) + ")");
+  function draw() {
+    list.replaceChildren();
+    for (const role of ["tester", "admin", "builder"]) {
+      const open = cfg[role] !== false;
+      const b = h("button", { class: open ? "btn ghost sm" : "btn sm", type: "button", onclick: async (ev) => {
+        ev.target.disabled = true;
+        try {
+          await fbPut("config/open/" + role, !open); cfg[role] = !open; hide(info); draw();
+          hookPost(CFG.WEBHOOK_URL, "Applications " + (!open ? "OPEN" : "CLOSED"), "**" + TX.en[ROLES[role].name] + "** applications are now **" + (!open ? "open" : "closed") + "** (by " + state.acct.name + ").");
+        } catch (e) { ev.target.disabled = false; failMsg(e); }
+      } }, open ? t("sdClose") : t("sdOpen"));
+      list.append(h("div", { class: "app" }, h("div", { class: "row" }, h("span", { class: "tag " + ROLES[role].tag }, t(ROLES[role].name).toUpperCase()), h("span", { class: "pill " + (open ? "approved" : "rejected") }, open ? t("sdIsOpen") : t("sdIsClosed"))), h("div", { class: "row" }, b)));
+    }
+  }
+  card.append(info, list);
+  draw();
+  fbGet("config/open").then((v) => { cfg = v || {}; draw(); }).catch(failMsg);
+  return card;
+}
+let beatTimer = null;
+async function beat() { // keeps "online now" and the Players list up to date
+  if (!state.acct) return;
+  try { await fbPatch("users/" + state.acct.id, { name: state.acct.name, ts: Date.now() }); } catch (e) { /* offline */ }
+}
+function startBeat() { beat(); if (!beatTimer) beatTimer = setInterval(beat, 60000); }
+async function sendFriendReq(id, name) {
+  const A = state.acct;
+  if (await fbGet("friends/" + A.id + "/" + id)) return "fhAlready";
+  if (await fbGet("req/" + id + "/" + A.id)) return "fhDup";
+  await fbPut("req/" + id + "/" + A.id, { name: A.name, ts: Date.now() });
+  return "";
+}
+function playersCard() {
+  const card = h("div", { class: "card" }, h("h2", {}, t("players")), h("p", { class: "intro" }, t("plIntro")));
+  const info = h("div", { class: "msg", hidden: true });
+  const count = h("p", { class: "hint" }), list = h("div", { class: "field" });
+  const failMsg = (e) => show(info, "err", e && e.message === "off" ? t("fbOff") : t("fbFail") + " (" + (e && e.name === "AbortError" ? "timeout" : e && e.message) + ")");
+  const ago = (ms) => { if (!ms) return "a while ago"; const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : Math.floor(m / 1440) + " d ago"; };
+  async function load() {
+    try {
+      const [users, fr] = await Promise.all([fbGet("users"), fbGet("friends/" + state.acct.id)]);
+      hide(info);
+      const arr = fbTop(users).map(([id, u]) => ({ id: Number(id), name: u.name || "ID " + id, ts: u.ts || 0 })).sort((a, b) => b.ts - a.ts);
+      const online = arr.filter((u) => Date.now() - u.ts < 150000).length;
+      count.textContent = arr.length + " " + t("plJoined") + " · " + online + " " + t("plOnline");
+      list.replaceChildren();
+      if (!arr.length) list.append(h("p", { class: "hint" }, t("plNone")));
+      for (const u of arr) {
+        const img = h("img", { alt: "", width: "40", height: "40", style: "border-radius:10px;background:#222" });
+        rbxHeadshot(u.id).then((s) => { if (s) img.src = s; });
+        const on = Date.now() - u.ts < 150000;
+        const row = h("div", { class: "app" }, h("div", { class: "row" }, img, h("div", {}, h("b", {}, u.name), h("div", { class: "row" }, ...roleTags(u.id)),
+          h("small", { class: "hint" }, on ? "● " + t("plOn") : t("plSeen") + " " + ago(u.ts)))));
+        if (u.id === state.acct.id) row.append(h("small", { class: "hint" }, t("plMe")));
+        else if (!(fr && fr[u.id])) {
+          const b = h("button", { class: "btn ghost sm", type: "button", onclick: async () => { b.disabled = true; try { const e = await sendFriendReq(u.id, u.name); if (e) show(info, "err", t(e)); else { b.textContent = t("plSent"); } } catch (e) { b.disabled = false; failMsg(e); } } }, t("plAdd"));
+          row.append(h("div", { class: "row" }, b));
+        }
+        list.append(row);
+      }
+    } catch (e) { failMsg(e); }
+  }
+  card.append(info, count, list);
+  beat().then(load);
+  const iv = setInterval(() => { if (!document.body.contains(card)) clearInterval(iv); else load(); }, 20000);
+  return card;
+}
+
 /* ---------- Profile, backup code, email, authenticator ---------- */
 Object.assign(TX.en, {
   profile: "Profile", more: "More", less: "Less", loginBackup: "Login with backup code", loginEmail: "Login with email",
@@ -1504,7 +1604,7 @@ function drawTitles() {
 function drawTabs() {
   const nav = document.getElementById("tabs");
   if (!state.acct) { nav.replaceChildren(); return; }
-  nav.replaceChildren(...["tester", "admin", "builder", "status", "team", "friends", "profile"].concat(canCodes() ? ["codes"] : []).concat(state.acct.id === OWNER_ID ? ["review"] : []).map((id) => h("button", { type: "button", role: "tab", "aria-selected": String(state.tab === id), onclick: () => { state.tab = id; drawTabs(); drawView(); } }, t(id))));
+  nav.replaceChildren(...["tester", "admin", "builder", "status", "team", "friends", "players", "profile"].concat(canCodes() ? ["staffdesk", "codes"] : []).concat(state.acct.id === OWNER_ID ? ["review"] : []).map((id) => h("button", { type: "button", role: "tab", "aria-selected": String(state.tab === id), onclick: () => { state.tab = id; drawTabs(); drawView(); } }, t(id))));
 }
 function applyLangInside(root) {
   root.querySelectorAll("[data-k]").forEach((n) => { n.textContent = t(n.dataset.k); });
@@ -1532,6 +1632,8 @@ function drawView() {
   else if (state.tab === "status") view.replaceChildren(statusCard());
   else if (state.tab === "team") view.replaceChildren(teamCard());
   else if (state.tab === "friends") view.replaceChildren(friendsHub());
+  else if (state.tab === "players") view.replaceChildren(playersCard());
+  else if (state.tab === "staffdesk") view.replaceChildren(staffDeskCard());
   else if (state.tab === "profile") view.replaceChildren(profileCard());
   else if (state.tab === "codes") view.replaceChildren(codesCard());
   else if (state.tab === "review" && state.acct.id === OWNER_ID) view.replaceChildren(reviewCard());
@@ -1548,7 +1650,7 @@ async function syncRobloxName() { // detects a username change on Roblox and upd
     }
   } catch (e) { /* offline: try again next visit */ }
 }
-function start() { if (incoming && state.acct && state.acct.id === OWNER_ID) state.tab = "review"; loadDecisions().then(() => { if (state.acct) { drawTabs(); drawView(); } }); drawTitles(); drawAcct(); drawTabs(); drawView(); applyLangInside(document.body); syncRobloxName(); }
+function start() { if (state.acct) startBeat(); if (incoming && state.acct && state.acct.id === OWNER_ID) state.tab = "review"; loadDecisions().then(() => { if (state.acct) { drawTabs(); drawView(); } }); drawTitles(); drawAcct(); drawTabs(); drawView(); applyLangInside(document.body); syncRobloxName(); }
 
 document.getElementById("lang").value = lang;
 document.getElementById("lang").addEventListener("change", (e) => {
